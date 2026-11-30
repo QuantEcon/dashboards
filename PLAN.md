@@ -103,18 +103,18 @@ Phases 1, 2 and 4 can run at the same time. Phase 3 needs the hub (phase 2), and
 
 ### Phase 0: record the rulings
 
-- [ ] 0.1 This PLAN and the review, on this repository's working branch, then merged.
-- [ ] 0.2 Rewrite `QuantEcon/dashboard#1` as this project's tracker:
+- [ ] 0.1 This PLAN and the review, on this repository's working branch, then merged (the pull request that carries this line).
+- [x] 0.2 Rewrite `QuantEcon/dashboard#1` as this project's tracker (done 2026-11-30: typed `Project`, stamped, with #2–#6 as sub-issues and four blocked-by edges):
   - goal, plan table and gates from this file;
   - a `## Where we stand (verified 2026-MM-DD)` stamp;
   - the `Project` issue type;
   - phases 1 to 5 as native sub-issues in order, with blocked-by edges matching the dependencies above.
-- [ ] 0.3 A `status-projects` PR for the `dashboards-home` row:
+- [ ] 0.3 A `status-projects` PR for the `dashboards-home` row (opened 2026-11-30 as QuantEcon/status-projects#261; `validate` green):
   - `idea` → `proposed`, `priority: next`, `stage_since: 2026-11-30`;
   - `tracker: QuantEcon/dashboard#1`;
   - summary and deliverables rewritten to match R3 and R6, dropping "visibility by visitor";
   - fix `NEXT-STEPS.md`'s bullet on the dashboard's address.
-- [ ] 0.4 Post the rulings as dated comments where they change a plan:
+- [x] 0.4 Post the rulings as dated comments where they change a plan (done 2026-11-30):
   - `status-projects#23`, `#107` (R11), `#209` (R9 and the link target) and `#208` (R7, R9);
   - `#29`, which gets the kit and the theme key;
   - `dashboard#1`, which records that the 2026-09-08 directory ruling on `status-projects#2` is superseded by the hub.
