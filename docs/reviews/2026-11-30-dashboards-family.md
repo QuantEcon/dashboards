@@ -2,6 +2,8 @@
 
 *2026-11-30. A review of `QuantEcon/dashboard` and the `status-*` repositories (`status-projects`, `status-translations`, `status-lectures`), with a plan to turn them into one family of dashboards for QuantEcon reporting, served from `dashboards.quantecon.org`. This is a proposal for ruling: nothing below has been actioned, and section 6 lists the decisions it needs.*
 
+> **Ruled 2026-11-30 (@mmcky). [`PLAN.md`](../../PLAN.md) records the rulings and is authoritative.** Upheld: the hub is `QuantEcon/dashboards` (public, thin, at `dashboards.quantecon.org`), the family is `dashboard-{domain}` through QEP-3 v2, every dashboard runs on Workers, and decision D6 (the Projects page). **Changed from this review:** the hub is served from GitHub Pages; each dashboard keeps its own `<repo>.quantecon.workers.dev` hostname, and the repository declares its visibility; the gated audience is called *team*, not *members*. So section 3's single-hostname path routing and its custom-domain prerequisite are superseded. The dashboards' own custom domain is left to infrastructure (`infrastructure#19`).
+
 ## Summary
 
 1. **The hub is `QuantEcon/dashboards`, at `dashboards.quantecon.org`.** Rename this repository from `dashboard`. Keep the hub thin. It holds the directory, the shared kit, the routing and the access policy. It does not hold any dashboard's code or data.
