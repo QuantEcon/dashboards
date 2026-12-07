@@ -1,0 +1,86 @@
+From cd166667ebf08b27296b69a4b84168dc633dfcb8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 08:16:48 +0000
+Subject: [PATCH 1/3] collector: write the dashboard manifest,
+ data/qe.dashboard.json
+
+The hub at dashboards.quantecon.org reads a public dashboard's manifest for
+its freshness badge. The collector now writes one beside latest.json on every
+run: slug, title, repo, visibility and the 7/14-day thresholds, stamped with
+the run's start as a full UTC timestamp (latest.json's generated_at stays a
+date). The run's date is now taken in UTC, which on the runner it already was.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HvzxXofeh6Epws5B82fiPT
+---
+ README.md            |  1 +
+ collector/collect.py | 27 +++++++++++++++++++++++++--
+ 2 files changed, 26 insertions(+), 2 deletions(-)
+
+diff --git a/README.md b/README.md
+index a2c6e1f..5c3cde1 100644
+--- a/README.md
++++ b/README.md
+@@ -30,6 +30,7 @@ Editorial facts the collector can't compute (series titles, phase labels, review
+ ```
+ data/
+   latest.json         # current snapshot (the dashboard reads this)
++  qe.dashboard.json   # the dashboard's manifest, read by the hub at dashboards.quantecon.org
+   history/            # dated snapshots, append-only
+   verdicts.jsonl      # review-verdict event store, append-only (one JSON event per line)
+   textstrata/         # lifecycle metrics (QuantEcon/textstrata#7): latest/ + dated history/
+diff --git a/collector/collect.py b/collector/collect.py
+index 3e984ca..cf32104 100644
+--- a/collector/collect.py
++++ b/collector/collect.py
+@@ -29,6 +29,27 @@ import subprocess
+ import lanes
+ 
+ ROOT = pathlib.Path(__file__).resolve().parent.parent
++
++# The dashboard's manifest (QuantEcon/dashboards, kit/qe.dashboard.schema.json),
++# written as data/qe.dashboard.json on every run. The hub at
++# dashboards.quantecon.org reads it for this dashboard's freshness badge, and
++# the kit's dateline on these pages uses the same thresholds (site/app.js
++# FRESHNESS, which must agree). Thresholds follow the nightly cadence: green up
++# to 7 days, orange up to 14, red beyond.
++MANIFEST = {
++    "slug": "translations",
++    "title": "Translation progress",
++    "repo": "QuantEcon/status-translations",
++    "visibility": "public",
++    "freshness": {"good_days": 7, "warn_days": 14},
++}
++
++
++def dashboard_manifest(started):
++    """MANIFEST stamped with the run's start. latest.json's generated_at is a
++    date; the manifest's schema requires a full UTC timestamp. Same day."""
++    return {"schema_version": 1, **MANIFEST,
++            "generated_at": started.isoformat().replace("+00:00", "Z")}
+ WORK = ROOT / "work"
+ ORG = "QuantEcon"
+ 
+@@ -164,7 +185,8 @@ def collect_edition(cfg_src, cfg_ed, src_dest, exclude, stalled_after):
+ def main():
+     config = json.loads((ROOT / "collector" / "config.json").read_text())
+     exclude = set(config["exclude_files"])
+-    today = dt.date.today().isoformat()
++    started = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
++    today = started.date().isoformat()
+ 
+     sources = []
+     for cfg_src in config["sources"]:
+@@ -214,7 +236,8 @@ def main():
+     payload = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+     (ROOT / "data" / "latest.json").write_text(payload)
+     (ROOT / "data" / "history" / f"{today}.json").write_text(payload)
+-    print(f"wrote data/latest.json + data/history/{today}.json")
++    (ROOT / "data" / "qe.dashboard.json").write_text(json.dumps(dashboard_manifest(started), indent=2) + "\n")
++    print(f"wrote data/latest.json + data/history/{today}.json + data/qe.dashboard.json")
+ 
+ 
+ if __name__ == "__main__":
+-- 
+2.43.0
+
