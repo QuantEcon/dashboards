@@ -162,8 +162,8 @@ The amendment gates the renames only. Nothing else waits on it. It is open as a 
 
 ### Phase 3: kit v1, the manifest and `assemble-dashboard`
 
-- [ ] 3.1 Agree the token set and the theme key `qe-dashboard-theme`. This is the last open item on `status-projects#29`.
-- [ ] 3.2 Extract the kit from `status-projects/site` into `kit/` (section *Shared building blocks*), add the manifest schema, and tag `kit-v1.0.0`. Switch the hub page to it.
+- [x] 3.1 Agree the token set and the theme key `qe-dashboard-theme`. This is the last open item on `status-projects#29`. Proposed in kit v1 (`qe-dashboard-theme`, with each site's old key migrated once by `theme-early.js`); agreed when that pull request merged.
+- [x] 3.2 Extract the kit from `status-projects/site` into `kit/` (section *Shared building blocks*), add the manifest schema, and tag `kit-v1.0.0`. Switch the hub page to it. Done by the kit v1 pull request, which also adds `theme-early.js`, a demo page and `tests/test_kit.mjs`; the tag `kit-v1.0.0` follows its merge.
 - [ ] 3.3 PR `assemble-dashboard` to `QuantEcon/actions`, with tests, and release it.
 - [ ] 3.4 Adopt it in `status-translations`. Its collector writes `qe.dashboard.json` (7 / 14 days); the site uses the vendored kit and reads the old `st-theme` key once to migrate it; the workflows assemble with the action. The site stays on Pages until phase 5, which ignores `_headers`, and Pages already sends permissive CORS. The hub reads its freshness live.
 - [ ] 3.5 Adopt it in `status-projects` **after `#107`** (phase 4), so its deploy runs `assemble-dashboard` → `deploy-cloudflare`. Its collector writes the manifest (1 / 3 days) with `visibility: team`; it reads `sp-theme` once to migrate it; and `architecture.html` loses its Google Fonts load.

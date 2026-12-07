@@ -10,9 +10,9 @@ name: publish
 on:
   push:
     branches: [main]
-    paths: [dashboards.yml, schema/**, scripts/**, site/**, kit/**, .github/workflows/publish.yml]
+    paths: [dashboards.yml, schema/**, scripts/**, site/**, kit/**, tests/**, .github/workflows/publish.yml]
   pull_request:
-    paths: [dashboards.yml, schema/**, scripts/**, site/**, kit/**, .github/workflows/publish.yml]
+    paths: [dashboards.yml, schema/**, scripts/**, site/**, kit/**, tests/**, .github/workflows/publish.yml]
   workflow_dispatch:
 
 permissions:
@@ -31,6 +31,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet pyyaml jsonschema
+      - name: Test the kit
+        run: node tests/test_kit.mjs
       - name: Validate dashboards.yml and assemble the site
         run: python3 scripts/build.py
       - if: github.event_name != 'pull_request'

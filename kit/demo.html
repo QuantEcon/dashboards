@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit demo · QuantEcon Dashboards</title>
+<meta name="description" content="Every component of the QuantEcon dashboards kit on one page.">
+<script src="theme-early.js"></script>
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the components</a>
+<div class="wrap">
+  <header id="chrome"></header>
+  <main id="main">
+    <section>
+      <h2>Stat tiles and the meter</h2>
+      <p class="h2-sub">The page's headline numbers. <a href="README.md">How to use the kit</a>.</p>
+      <div class="tiles">
+        <div class="tile"><span class="label">Editions live</span><span class="value">7 <small>of 9</small></span><span class="note"><b>2</b> planned</span><div class="meter"><i data-width="78"></i></div></div>
+        <a class="tile" href="#tables"><span class="label">Projects active</span><span class="value">33</span><span class="note">of 72 registered</span></a>
+        <div class="tile"><span class="label">Needs attention</span><span class="value">25</span><span class="note">flagged at the last collection</span></div>
+      </div>
+    </section>
+    <section>
+      <h2>Badges</h2>
+      <p class="h2-sub">Freshness, from the dashboard's own thresholds, and status badges.</p>
+      <p id="badges"></p>
+    </section>
+    <section id="tables">
+      <h2>Tables</h2>
+      <p class="h2-sub">A scrolling table with a group row.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Series</th><th>Edition</th><th>Coverage</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr class="group"><td colspan="4"><div class="group-line"><b>Python programming</b><span class="meta">lecture-python-programming</span></div></td></tr>
+            <tr><td>Python Programming</td><td>Chinese</td><td>27 / 27</td><td><span class="badge good">current</span></td></tr>
+            <tr><td>Python Programming</td><td>Farsi</td><td>19 / 27</td><td><span class="badge warn">drifting</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2>Notices</h2>
+      <div class="notice"><b>The last collection was degraded.</b> Two trackers could not be read, so their rows show their previous values.</div>
+      <div class="error-card"><b>Could not load the data</b> (HTTP 503). The previous collection is still on the page.</div>
+    </section>
+  </main>
+  <footer><p>QuantEcon dashboards kit <b id="kit-version"></b> · <a href="https://dashboards.quantecon.org/">all dashboards</a></p></footer>
+</div>
+<script src="kit.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

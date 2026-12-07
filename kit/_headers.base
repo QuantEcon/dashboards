@@ -1,0 +1,22 @@
+# QuantEcon dashboards kit — v1.0.0. The response-header baseline for a
+# dashboard served from a Cloudflare Worker (static assets read a `_headers`
+# file at the site root). The assemble-dashboard step copies this file into
+# dist/ as `_headers` and appends the manifest's CORS rule for a public
+# dashboard. GitHub Pages ignores the file.
+#
+# script-src 'self' assumes every script is a file: the kit's theme-early.js
+# exists so no page needs an inline <script>. A dashboard whose pages still
+# carry inline scripts adds 'unsafe-inline' to script-src in its own copy until
+# they move to files, and says so where it does.
+#
+# style-src 'self' blocks style="" attributes, including ones written through
+# innerHTML, but not widths set from script (element.style.width = ...). A
+# dashboard that draws meters with style="width: …" in its markup sets them
+# from script instead, or adds 'unsafe-inline' to style-src in its own copy.
+#
+# connect-src allows the hub, for the family bar's family.json.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://dashboards.quantecon.org; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
