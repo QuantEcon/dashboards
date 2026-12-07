@@ -42,7 +42,12 @@ Add an entry to `dashboards.yml` by pull request. The `publish` check validates 
 
 ## One-time owner setup
 
-Done by 2026-12-07 ([#3](https://github.com/QuantEcon/dashboards/issues/3), step 5), and kept here for the record. One setting is still open: the repository's description, under *About*, still reads "Curated status dashboards…" from before R3.
+Steps 1 and 3–5 were done by 2026-12-07 ([#3](https://github.com/QuantEcon/dashboards/issues/3), step 5) and are kept here for the record. Two items are still open:
+
+- **Step 2 is unconfirmed.** The domain verification cannot be seen from outside the organisation's settings, so check it under the organisation's *Pages* settings.
+- **The repository's description**, under *About*, still reads "Curated status dashboards…" from before R3.
+
+The steps:
 
 1. **Make the repository public** (ruling R4). It holds only public-safe facts.
 2. **Verify `quantecon.org` for GitHub Pages** in the organisation's settings, using a TXT record in Route53. Do this before the CNAME exists: without it, a CNAME pointing at GitHub Pages can be claimed by someone else's site.

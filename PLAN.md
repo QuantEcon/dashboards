@@ -150,7 +150,7 @@ The amendment gates the renames only. Nothing else waits on it. It is open as a 
   - live freshness for public dashboards that publish a manifest;
   - an "about" block with the family's conventions.
 - [x] 2.4 `publish.yml`: validate `dashboards.yml`, generate `family.json`, and deploy with `actions/deploy-pages`.
-- [x] 2.5 **owner:** (done by 2026-12-07; step 2, the domain verification, was not confirmed from this side, so check it in the organisation's Pages settings)
+- [ ] 2.5 **owner:** (steps 1, 3 and 4 done by 2026-12-07. Step 2, the domain verification, is still to confirm: it is not visible from outside the organisation's settings, so check it in the organisation's Pages settings and tick this then.)
   1. Make the repository public.
   2. In the organisation settings, verify `quantecon.org` for GitHub Pages (a TXT record in Route53), which prevents a subdomain takeover.
   3. In Route53, add the CNAME `dashboards.quantecon.org` → `quantecon.github.io`.
@@ -221,7 +221,7 @@ This phase is inside `status-projects#23`, whose order is unchanged. It adds R9 
 | Step | Phase | Where |
 |---|---|---|
 | Make the repository public (done 2026-12-07) | 2.5 | GitHub repository settings |
-| Verify `quantecon.org` for Pages; set the Pages custom domain and enforce HTTPS (done) | 2.5 | GitHub organisation and repository settings, plus a TXT record in Route53 |
+| Verify `quantecon.org` for Pages (to confirm); set the Pages custom domain and enforce HTTPS (done) | 2.5 | GitHub organisation and repository settings, plus a TXT record in Route53 |
 | CNAME `dashboards.quantecon.org` → `quantecon.github.io` (done) | 2.5 | Route53 |
 | Approving review of the QEP-3 amendment, QuantEcon/qeps#59 (a Core Maintainer other than the author) (done 2026-12-07) | 1.2 | `QuantEcon/qeps` |
 | Worker `dashboard-projects`: placeholder, Access, scoped token, repository secrets | 4.1 | Cloudflare, `status-projects` secrets |
