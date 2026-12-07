@@ -2,7 +2,7 @@
 
 The home of every QuantEcon dashboard: the directory at **[dashboards.quantecon.org](https://dashboards.quantecon.org)**, the shared kit the dashboards are built with, and the conventions they follow.
 
-This repository holds no dashboard itself. Each dashboard is its own `dashboard-{name}` repository (today still named `status-*`) with its own collector, data, site and deploy, and this page links to it. [`PLAN.md`](PLAN.md) records the rulings and the phases, and [QuantEcon/dashboard#1](https://github.com/QuantEcon/dashboard/issues/1) tracks the work. This repository becomes `QuantEcon/dashboards` once QEP-3 v3 is accepted; GitHub redirects the old name, and the custom domain means the site's address does not change.
+This repository holds no dashboard itself. Each dashboard is its own `dashboard-{name}` repository (today still named `status-*`) with its own collector, data, site and deploy, and this page links to it. [`PLAN.md`](PLAN.md) records the rulings and the phases, and [QuantEcon/dashboard#1](https://github.com/QuantEcon/dashboard/issues/1) tracks the work. This repository becomes `QuantEcon/dashboards` once the QEP-3 amendment ([QuantEcon/qeps#59](https://github.com/QuantEcon/qeps/pull/59)) is accepted; GitHub redirects the old name, and the custom domain means the site's address does not change.
 
 ## Layout
 

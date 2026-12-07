@@ -32,7 +32,8 @@ KIT = ROOT / "kit"
 DIST = ROOT / "dist"
 
 # A repository of the family carries the family's type prefix: dashboard- under
-# QEP-3 v3, or status- until each repository is renamed under it.
+# the QEP-3 amendment (QuantEcon/qeps#59), or status- until each repository is
+# renamed under it.
 FAMILY_PREFIXES = ("dashboard-", "status-")
 
 
