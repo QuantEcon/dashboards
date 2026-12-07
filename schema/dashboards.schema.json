@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dashboards.quantecon.org/schema/dashboards.schema.json",
+  "title": "The QuantEcon dashboards directory",
+  "description": "dashboards.yml: the hand-kept list of every QuantEcon dashboard. Structural rules live here; cross-field rules live in scripts/build.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "dashboards"],
+  "properties": {
+    "version": { "const": 1 },
+    "dashboards": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/dashboard" }
+    }
+  },
+  "$defs": {
+    "dashboard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slug", "title", "summary", "repo", "url", "visibility", "family", "owner", "programme", "cadence", "manifest"],
+      "properties": {
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 40,
+          "description": "Stable anchor on the hub page: dashboards.quantecon.org/#<slug>."
+        },
+        "title": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "summary": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 240,
+          "description": "One public sentence, even for a team-only dashboard."
+        },
+        "repo": {
+          "type": "string",
+          "pattern": "^QuantEcon/[A-Za-z0-9._-]+$"
+        },
+        "url": {
+          "description": "Where the dashboard is served, or null when it is not live yet.",
+          "oneOf": [
+            { "type": "string", "pattern": "^https://[^\\s]+$" },
+            { "type": "null" }
+          ]
+        },
+        "visibility": {
+          "enum": ["public", "team"],
+          "description": "The dashboard's own declaration: public, or behind Cloudflare Access on the GitHub team `dashboards`."
+        },
+        "family": {
+          "type": "boolean",
+          "description": "True for a repository of the dashboard family; false for an adjacent dashboard inside another kind of repository."
+        },
+        "owner": { "type": "string", "pattern": "^[A-Za-z0-9-]+$" },
+        "programme": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "The programme slug in the projects registry (QuantEcon/status-projects projects.yml)."
+        },
+        "cadence": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "manifest": {
+          "description": "URL of the dashboard's qe.dashboard.json, read for freshness. Public dashboards only.",
+          "oneOf": [
+            { "type": "string", "pattern": "^https://[^\\s]+/qe\\.dashboard\\.json$" },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  }
+}

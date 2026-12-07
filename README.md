@@ -1,25 +1,46 @@
-# QuantEcon Dashboard
+# QuantEcon Dashboards
 
-Curated status dashboards for QuantEcon projects and programs — the *presentation*
-layer for internal and stakeholder reporting. Data collection lives with its
-pipelines (`status-lectures`, `project-analytics`, `reports-activity`); this repo
-holds the rendered, human-facing views.
+The home of every QuantEcon dashboard: the directory at **[dashboards.quantecon.org](https://dashboards.quantecon.org)**, the shared kit the dashboards are built with, and the conventions they follow.
 
-## Structure
+This repository holds no dashboard itself. Each dashboard is its own `dashboard-{name}` repository (today still named `status-*`) with its own collector, data, site and deploy, and this page links to it. [`PLAN.md`](PLAN.md) records the rulings and the phases, and [QuantEcon/dashboard#1](https://github.com/QuantEcon/dashboard/issues/1) tracks the work. This repository becomes `QuantEcon/dashboards` once QEP-3 v3 is accepted; GitHub redirects the old name, and the custom domain means the site's address does not change.
 
+## Layout
+
+| Path | What |
+|---|---|
+| `dashboards.yml` | The directory: one entry per dashboard, and the only hand-kept list of them. Its rules are in the file's header |
+| `schema/dashboards.schema.json` | The structural rules for `dashboards.yml`. `scripts/build.py` adds the cross-field ones |
+| `scripts/build.py` | Validates `dashboards.yml` and assembles `dist/` (the site, the kit, and a generated `family.json`). `--check` validates only. Needs `pyyaml` and `jsonschema` |
+| `site/` | The directory page: `index.html`, `hub.js` and `hub.css` |
+| `kit/` | The shared kit, v0: tokens, theme switch, freshness badge and lock marker. Kit v1, vendored into every dashboard at a pinned tag, is [#4](https://github.com/QuantEcon/dashboard/issues/4) |
+| `docs/conventions.md` | The rules every dashboard follows: names, data, visibility and freshness |
+| `docs/reviews/` | The review the plan came from |
+| `.github/workflows/publish.yml` | Validates every pull request that touches the hub; deploys to GitHub Pages on a push to `main` |
+
+## Working on it
+
+```bash
+pip install pyyaml jsonschema
 ```
-projects/<name>/    one folder per project or workstream
-  index.html        self-contained status dashboard (open directly in a browser)
-  README.md         audit notes, data sources, related issues
+
+```bash
+python3 scripts/build.py
 ```
 
-## Projects
+```bash
+python3 -m http.server -d dist 8000
+```
 
-| Project | Dashboard | Status |
-|---------|-----------|--------|
-| [Internationalization (zh-cn)](projects/internationalization/) | [index.html](projects/internationalization/index.html) | Phase 0 in progress |
+## Adding a dashboard
 
-Organisational context: reporting strategy discussion at
-[meta#332](https://github.com/QuantEcon/meta/issues/332) (GitHub Projects as PM
-layer), [meta#321](https://github.com/QuantEcon/meta/issues/321) (status repos),
-[meta#329](https://github.com/QuantEcon/meta/issues/329) (audience analytics).
+Add an entry to `dashboards.yml` by pull request. The `publish` check validates it, and the hub lists it on merge. The rest of the steps, including the dashboard's own Worker and access, are in [`docs/conventions.md`](docs/conventions.md#adding-a-dashboard).
+
+## One-time owner setup
+
+These are needed before the first deploy and the custom domain ([#3](https://github.com/QuantEcon/dashboard/issues/3), step 5):
+
+1. **Make the repository public** (ruling R4). It holds only public-safe facts.
+2. **Verify `quantecon.org` for GitHub Pages** in the organisation's settings, using a TXT record in Route53. Do this before the CNAME exists: without it, a CNAME pointing at GitHub Pages can be claimed by someone else's site.
+3. **Settings → Pages → Source: GitHub Actions.** Then run `publish` (merge to `main`, or run it by hand).
+4. **Add the CNAME in Route53:** `dashboards.quantecon.org` → `quantecon.github.io`.
+5. **Settings → Pages → Custom domain:** `dashboards.quantecon.org`. Enforce HTTPS once the certificate is issued. An Actions deploy ignores a `CNAME` file, so the domain is set here.

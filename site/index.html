@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuantEcon Dashboards</title>
+<meta name="description" content="Every QuantEcon dashboard in one place: what each one tracks, who can open it, and how fresh its data is.">
+<script>try{var t=localStorage.getItem("qe-dashboard-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="hub.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the dashboards</a>
+<div class="wrap">
+  <header>
+    <div class="mast">
+      <div class="grow">
+        <p class="eyebrow">QuantEcon</p>
+        <h1>Dashboards</h1>
+        <p class="lede">Every QuantEcon dashboard in one place. Public dashboards open for anyone. Team-only dashboards ask for a GitHub sign-in and open only for members of the QuantEcon <code>dashboards</code> team.</p>
+      </div>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch colour theme"></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section aria-labelledby="family-h">
+      <h2 id="family-h">The dashboard family</h2>
+      <div class="cards" id="family"><p class="note">Loading the directory…</p></div>
+    </section>
+
+    <section aria-labelledby="adjacent-h" id="adjacent-section" hidden>
+      <h2 id="adjacent-h">Also maintained elsewhere</h2>
+      <p class="note">Dashboards that live inside another kind of repository, listed here so this page stays the one place to look.</p>
+      <div class="cards" id="adjacent"></div>
+    </section>
+
+    <section aria-labelledby="about-h" class="about">
+      <h2 id="about-h">How this page works</h2>
+      <ul>
+        <li><b>One list.</b> This page is generated from <a href="https://github.com/QuantEcon/dashboard/blob/main/dashboards.yml"><code>dashboards.yml</code></a>. Adding a dashboard means adding an entry there by pull request.</li>
+        <li><b>Who can open what.</b> Each dashboard's repository declares whether its site is public or for the team. Team-only sites sit behind Cloudflare Access: someone outside the <code>dashboards</code> team who follows the link is asked to sign in with GitHub and then refused, so this page says so before they click.</li>
+        <li><b>Freshness.</b> Where a public dashboard publishes a <code>qe.dashboard.json</code> manifest, its card shows how long ago its data was collected, against that dashboard's own thresholds. Team-only dashboards show a lock instead, because this page never reads from them.</li>
+        <li><b>Conventions.</b> The rules every dashboard in the family follows are in <a href="https://github.com/QuantEcon/dashboard/blob/main/docs/conventions.md"><code>docs/conventions.md</code></a>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer id="footer">QuantEcon Dashboards · <a href="https://github.com/QuantEcon/dashboard">source on GitHub</a></footer>
+</div>
+<script src="kit/kit.js"></script>
+<script src="hub.js"></script>
+</body>
+</html>
