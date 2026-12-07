@@ -32,4 +32,5 @@ The rules every dashboard in the family follows. They were moved here from the o
 
 1. Create the `dashboard-{domain}` repository. Once three dashboards share the kit, start from `template-dashboard`.
 2. Create its Worker and, for a team dashboard, protect *All traffic* with the policy `QuantEcon Dashboards`. Store a token scoped to that one Worker as the repository's secrets.
-3. Add an entry to [`dashboards.yml`](../dashboards.yml) by pull request. The `publish` check validates it, and the hub lists the dashboard on merge.
+3. Deploy it with the build step, `QuantEcon/dashboards/assemble`, then `deploy-cloudflare`. The build step vendors the kit, validates the manifest and writes the security headers, and its `visibility` output is the repository's own declaration. See [`assemble/README.md`](../assemble/README.md).
+4. Add an entry to [`dashboards.yml`](../dashboards.yml) by pull request. The `publish` check validates it, and the hub lists the dashboard on merge.

@@ -1,0 +1,67 @@
+# Runs the build step as a dashboard does, through `uses: ./assemble`, on the
+# fixture dashboard in tests/fixtures/dashboard, and checks what it produced.
+# tests/test_assemble.mjs covers the script's rules; this job shows that the
+# composite action passes its inputs and outputs the way its README says.
+name: test-assemble
+
+on:
+  push:
+    branches: [main]
+    paths: [assemble/**, kit/**, tests/**, .github/workflows/test-assemble.yml]
+  pull_request:
+    paths: [assemble/**, kit/**, tests/**, .github/workflows/test-assemble.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Assemble the fixture dashboard
+        id: assemble
+        uses: ./assemble
+        with:
+          site-dir: tests/fixtures/dashboard/site
+          data-dir: tests/fixtures/dashboard/data
+          manifest: tests/fixtures/dashboard/data/qe.dashboard.json
+          out-dir: dist-fixture
+
+      - name: Check the outputs and the assembled site
+        env:
+          OUT_DIR: ${{ steps.assemble.outputs.out-dir }}
+          VISIBILITY: ${{ steps.assemble.outputs.visibility }}
+          SLUG: ${{ steps.assemble.outputs.slug }}
+          KIT_VERSION: ${{ steps.assemble.outputs.kit-version }}
+        run: |
+          set -euo pipefail
+          test "$OUT_DIR" = dist-fixture
+          test "$VISIBILITY" = public
+          test "$SLUG" = fixture
+          grep -q "const VERSION = \"$KIT_VERSION\"" kit/kit.js
+          for f in index.html app.js data/latest.json qe.dashboard.json _headers kit/kit.css kit/kit.js kit/theme-early.js; do
+            test -f "$OUT_DIR/$f" || { echo "::error::missing $OUT_DIR/$f"; exit 1; }
+          done
+          grep -q '^/qe.dashboard.json$' "$OUT_DIR/_headers"
+          echo "Assembled $SLUG (kit v$KIT_VERSION, $VISIBILITY) into $OUT_DIR"
+
+      - name: Assemble again with the inline relaxations
+        id: relaxed
+        uses: ./assemble
+        with:
+          site-dir: tests/fixtures/dashboard/site
+          data-dir: tests/fixtures/dashboard/data
+          manifest: tests/fixtures/dashboard/data/qe.dashboard.json
+          out-dir: dist-fixture
+          allow-inline-scripts: 'true'
+          allow-inline-styles: 'true'
+
+      - name: Check the relaxed policy
+        env:
+          OUT_DIR: ${{ steps.relaxed.outputs.out-dir }}
+        run: |
+          set -euo pipefail
+          grep -q "script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';" "$OUT_DIR/_headers"

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "slug": "fixture",
+  "title": "Fixture dashboard",
+  "repo": "QuantEcon/dashboards",
+  "visibility": "public",
+  "generated_at": "2026-12-07T08:00:00Z",
+  "freshness": { "good_days": 7, "warn_days": 14 }
+}
