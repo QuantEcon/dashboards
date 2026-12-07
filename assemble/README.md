@@ -56,7 +56,7 @@ A dashboard's publish workflow runs the same two steps on a push that changes th
 | `site-dir` | `site` | The site's own files. Required, and must not be empty |
 | `data-dir` | `data` | Copied under its own name. Empty to copy none; one that does not exist is skipped with a warning |
 | `manifest` | `data/qe.dashboard.json` | The dashboard's manifest, as its collector writes it |
-| `out-dir` | `dist` | Rebuilt on every run. It may not be the workspace, nor overlap `site-dir` or `data-dir` |
+| `out-dir` | `dist` | Rebuilt on every run. It may not be the workspace or a directory above it, nor overlap `site-dir` or `data-dir`, with symlinks resolved |
 | `kit` | `true` | `false` leaves the site to provide its own kit |
 | `headers` | `true` | `false` writes no `_headers`. A site with its own `_headers` must set this |
 | `allow-inline-scripts` | `false` | Adds `'unsafe-inline'` to `script-src`, for pages that still carry inline `<script>` blocks |

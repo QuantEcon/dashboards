@@ -3,11 +3,11 @@
 // directory, the way the action does in a dashboard's workspace.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, parse } from "node:path";
 import { fileURLToPath } from "node:url";
-import { AssembleError, KIT_FILES, assemble, buildHeaders, kitVersion, validate, validateManifest } from "../assemble/assemble.mjs";
+import { AssembleError, KIT_FILES, assemble, buildHeaders, isWithin, kitVersion, overlaps, validate, validateManifest } from "../assemble/assemble.mjs";
 
 const FIXTURE = fileURLToPath(new URL("fixtures/dashboard", import.meta.url));
 const SCRIPT = fileURLToPath(new URL("../assemble/assemble.mjs", import.meta.url));
@@ -105,12 +105,44 @@ test("a missing or unparseable manifest is refused", () => {
   writeFileSync(join(ws, "data/qe.dashboard.json"), "{ not json");
   throwsAll(() => assemble({ cwd: ws }), /is not JSON/);
 });
+test("a manifest that is JSON but not an object, null included, is refused before anything is written", () => {
+  const ws = workspace();
+  for (const [txt, type] of [["null", "null"], ["[]", "array"], ['"x"', "string"], ["7", "integer"]]) {
+    writeFileSync(join(ws, "data/qe.dashboard.json"), txt);
+    throwsAll(() => assemble({ cwd: ws }), new RegExp(`manifest \\(root\\): expected object, got ${type}`));
+  }
+  assert.ok(!existsSync(join(ws, "dist")));
+});
+test("keys named like Object.prototype's are unexpected, not declared properties", () => {
+  const txt = JSON.stringify({ ...GOOD, toString: 1, constructor: 1, freshness: { ...GOOD.freshness, hasOwnProperty: 1 } })
+    .replace("{", '{"__proto__":{"x":1},');
+  const errors = validateManifest(JSON.parse(txt));
+  for (const k of ["__proto__", "toString", "constructor"]) assert.ok(errors.includes(`(root): unexpected "${k}"`), k);
+  assert.ok(errors.includes('/freshness: unexpected "hasOwnProperty"'));
+});
 test("an out-dir that overlaps the workspace, site or data is refused", () => {
   const ws = workspace();
   for (const outDir of [".", "site", "site/dist", "data", ".."]) {
     throwsAll(() => assemble({ cwd: ws, outDir }), /out-dir .* overlaps/);
   }
   assert.ok(existsSync(join(ws, "site/index.html")) && existsSync(join(ws, "data/latest.json")));
+});
+test("the guard refuses every directory above the workspace, the filesystem root included", () => {
+  /* On the guard alone: a regression here must never hand the root to rmSync. */
+  const ws = workspace();
+  const [site, data] = [join(ws, "site"), join(ws, "data")];
+  for (const out of [parse(ws).root, dirname(ws), ws]) assert.ok(overlaps({ cwd: ws, site, data, out }), out);
+  assert.ok(!overlaps({ cwd: ws, site, data, out: join(ws, "dist") }));
+  assert.ok(isWithin(join(ws, "..dist"), ws), "a name that starts with .. is not the parent");
+  assert.ok(!overlaps({ cwd: ws, site, data, out: join(ws, "..dist") }));
+});
+test("an out-dir that overlaps the site through a symlink is refused", () => {
+  const ws = workspace();
+  symlinkSync(join(ws, "site"), join(ws, "source"));
+  throwsAll(() => assemble({ cwd: ws, siteDir: "source", outDir: "site" }), /out-dir .* overlaps/);
+  symlinkSync(join(ws, "site"), join(ws, "linked"));
+  for (const outDir of ["linked", "linked/dist"]) throwsAll(() => assemble({ cwd: ws, outDir }), /out-dir .* overlaps/);
+  assert.ok(existsSync(join(ws, "site/index.html")));
 });
 test("a missing or empty site-dir is refused", () => {
   const ws = workspace();

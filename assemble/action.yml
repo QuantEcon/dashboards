@@ -30,7 +30,8 @@ inputs:
   out-dir:
     description: >-
       Where the assembled site is written. Deleted and rebuilt on every run, so it must not be
-      the workspace itself or overlap site-dir or data-dir.
+      the workspace or a directory above it, or overlap site-dir or data-dir, with symlinks
+      resolved.
     required: false
     default: dist
   kit:

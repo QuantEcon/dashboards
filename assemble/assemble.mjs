@@ -17,8 +17,8 @@
  * No dependencies: Node's standard library only. The exported functions are
  * what tests/test_assemble.mjs exercises.
  */
-import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -52,21 +52,23 @@ export function validate(schema, value, path = "") {
       return [`${at}: expected ${schema.type}, got ${actual}`];
     }
   }
-  if ("const" in schema && value !== schema.const) errors.push(`${at}: must be ${JSON.stringify(schema.const)}`);
+  if (Object.hasOwn(schema, "const") && value !== schema.const) errors.push(`${at}: must be ${JSON.stringify(schema.const)}`);
   if (schema.enum && !schema.enum.includes(value)) {
     errors.push(`${at}: must be one of ${schema.enum.map((e) => JSON.stringify(e)).join(", ")}`);
   }
   if (typeof value === "string") {
-    if ("minLength" in schema && [...value].length < schema.minLength) errors.push(`${at}: shorter than ${schema.minLength} characters`);
-    if ("maxLength" in schema && [...value].length > schema.maxLength) errors.push(`${at}: longer than ${schema.maxLength} characters`);
+    if (Object.hasOwn(schema, "minLength") && [...value].length < schema.minLength) errors.push(`${at}: shorter than ${schema.minLength} characters`);
+    if (Object.hasOwn(schema, "maxLength") && [...value].length > schema.maxLength) errors.push(`${at}: longer than ${schema.maxLength} characters`);
     if (schema.pattern && !new RegExp(schema.pattern, "u").test(value)) errors.push(`${at}: does not match ${schema.pattern}`);
   }
-  if (typeof value === "number" && "minimum" in schema && value < schema.minimum) errors.push(`${at}: less than ${schema.minimum}`);
+  if (typeof value === "number" && Object.hasOwn(schema, "minimum") && value < schema.minimum) errors.push(`${at}: less than ${schema.minimum}`);
   if (typeOf(value) === "object") {
-    for (const r of schema.required || []) if (!(r in value)) errors.push(`${at}: missing "${r}"`);
+    /* Own properties only: with `in`, a key such as "toString" or "__proto__"
+       would find Object.prototype's and pass as a declared property. */
+    for (const r of schema.required || []) if (!Object.hasOwn(value, r)) errors.push(`${at}: missing "${r}"`);
     const props = schema.properties || {};
     for (const [k, v] of Object.entries(value)) {
-      if (k in props) errors.push(...validate(props[k], v, `${path}/${k}`));
+      if (Object.hasOwn(props, k)) errors.push(...validate(props[k], v, `${path}/${k}`));
       else if (schema.additionalProperties === false) errors.push(`${at}: unexpected "${k}"`);
     }
   }
@@ -111,7 +113,31 @@ export function kitVersion(kitDir = KIT_DIR) {
   return m[1];
 }
 
-const isWithin = (child, parent) => child === parent || child.startsWith(parent + sep);
+/* child is parent or inside it. relative() rather than a prefix test, which
+   misses everything under the filesystem root ("/" + sep is "//"). */
+export function isWithin(child, parent) {
+  const rel = relative(parent, child);
+  return rel === "" || (rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel));
+}
+
+/* The path with every symlink resolved, through the deepest part of it that
+   exists, so a link cannot make two directories look apart. */
+function physical(p) {
+  const rest = [];
+  let at = p;
+  while (!existsSync(at) && dirname(at) !== at) {
+    rest.unshift(basename(at));
+    at = dirname(at);
+  }
+  return join(realpathSync(at), ...rest);
+}
+
+/* out-dir is deleted and rebuilt, so it must not be the workspace, an
+   ancestor of it, or overlap the site or the data, compared as physical paths. */
+export function overlaps({ cwd, site, data, out }) {
+  const [w, s, d, o] = [cwd, site, data, out].map((p) => p && physical(p));
+  return isWithin(w, o) || isWithin(s, o) || isWithin(o, s) || Boolean(d && (isWithin(d, o) || isWithin(o, d)));
+}
 
 /* assemble({ siteDir, dataDir, manifest, outDir, ... }) — paths relative to cwd.
    Returns { outDir, slug, visibility, kitVersion, notes }; throws AssembleError
@@ -130,17 +156,19 @@ export function assemble({
 
   if (!existsSync(site) || !statSync(site).isDirectory()) problems.push(`site-dir "${siteDir}" is not a directory`);
   else if (!readdirSync(site).length) problems.push(`site-dir "${siteDir}" is empty`);
-  if (out === resolve(cwd) || isWithin(resolve(cwd), out) || isWithin(site, out) || isWithin(out, site) || (data && (isWithin(data, out) || isWithin(out, data)))) {
-    problems.push(`out-dir "${outDir}" overlaps the workspace, the site or the data; it is deleted and rebuilt, so it must be a directory of its own`);
+  if (overlaps({ cwd: resolve(cwd), site, data, out })) {
+    problems.push(`out-dir "${outDir}" overlaps the workspace, the site or the data (symlinks resolved); it is deleted and rebuilt, so it must be a directory of its own`);
   }
   if (!/^https:\/\/[a-z0-9.-]+$/.test(hubOrigin)) problems.push(`hub-origin "${hubOrigin}" is not an https origin`);
 
-  let doc = null;
+  let doc;
   if (!existsSync(manifestPath)) {
     problems.push(`manifest "${manifest}" not found: the dashboard's collector writes qe.dashboard.json (kit/qe.dashboard.schema.json)`);
   } else {
-    try { doc = JSON.parse(readFileSync(manifestPath, "utf8")); } catch (e) { problems.push(`manifest "${manifest}" is not JSON: ${e.message}`); }
-    if (doc !== null) problems.push(...validateManifest(doc).map((m) => `manifest ${m}`));
+    /* A flag, not a sentinel value: the file may hold any JSON value, null included. */
+    let parsed = false;
+    try { doc = JSON.parse(readFileSync(manifestPath, "utf8")); parsed = true; } catch (e) { problems.push(`manifest "${manifest}" is not JSON: ${e.message}`); }
+    if (parsed) problems.push(...validateManifest(doc).map((m) => `manifest ${m}`));
   }
   if (headers && existsSync(site) && existsSync(join(site, "_headers"))) {
     problems.push(`site-dir has its own _headers; set headers: false to keep it, or remove it to use the kit's baseline`);
