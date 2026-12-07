@@ -9,7 +9,9 @@
  * dashboard of the family; the family's one stored key, `qe-dashboard-theme`;
  * or, once, the site's own older key named in `data-legacy` (space-separated),
  * copied into the family key so a reader's earlier choice survives the move to
- * the kit. kit.js reads the same sources and removes `?theme=` from the address.
+ * the kit. The mode it settles on is also recorded as data-qe-mode on <html>,
+ * so kit.js agrees with what is on screen even when storage could be read but
+ * not written. kit.js removes `?theme=` from the address.
  */
 (function () {
   "use strict";
@@ -35,5 +37,7 @@
       }
     } catch (e) { /* private mode throws: follow the system */ }
   }
-  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+  var root = document.documentElement;
+  if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+  root.dataset.qeMode = theme || "system";
 })();

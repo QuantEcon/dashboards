@@ -11,12 +11,12 @@ const read = (p) => readFileSync(new URL(`../kit/${p}`, import.meta.url), "utf8"
 const EARLY = read("theme-early.js");
 const KIT = read("kit.js");
 
-function browser({ url = "https://dash.example/page", store = {}, blocked = false, legacy = "" } = {}) {
+function browser({ url = "https://dash.example/page", store = {}, blocked = false, readOnly = false, legacy = "" } = {}) {
   const u = new URL(url);
   const data = { ...store };
   const localStorage = {
     getItem: (k) => { if (blocked) throw new Error("blocked"); return k in data ? data[k] : null; },
-    setItem: (k, v) => { if (blocked) throw new Error("blocked"); data[k] = String(v); },
+    setItem: (k, v) => { if (blocked || readOnly) throw new Error("blocked"); data[k] = String(v); },
   };
   const history = { state: null, replaced: null, replaceState(s, t, to) { this.replaced = to; } };
   const root = { dataset: {} };
@@ -67,6 +67,15 @@ test("early: an unknown ?theme= value is ignored", () => {
   const b = browser({ url: "https://dash.example/p?theme=neon", store: { "qe-dashboard-theme": "dark" } });
   b.run(EARLY);
   assert.equal(b.root.dataset.theme, "dark");
+});
+
+test("early + kit: a migrated theme reaches kit.js even when storage cannot be written", () => {
+  const b = browser({ store: { "st-theme": "dark" }, legacy: "st-theme", readOnly: true });
+  b.run(EARLY);
+  assert.equal(b.root.dataset.theme, "dark");
+  b.run(KIT);
+  assert.equal(b.run("QEKit.currentMode()"), "dark");
+  assert.equal(new URL(b.run(`QEKit.themed("https://other.example/")`)).searchParams.get("theme"), "dark");
 });
 
 /* ---- kit.js: theme ---- */

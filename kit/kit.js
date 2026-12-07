@@ -69,11 +69,18 @@ const QEKit = (() => {
     try { const v = new URLSearchParams(search).get("theme"); return MODES.includes(v) ? v : null; }
     catch (e) { return null; }
   }
+  /* The starting mode is what theme-early.js recorded on <html> (data-qe-mode),
+     which is what the reader sees even if storage could not be written; then
+     the stored key; then the system preference. */
   let mode = null;
   function currentMode() {
     if (mode === null) {
-      let v = null;
-      try { v = localStorage.getItem(THEME_KEY); } catch (e) { /* private mode throws */ }
+      const root = typeof document !== "undefined" ? document.documentElement : null;
+      let v = root && root.dataset ? root.dataset.qeMode : null;
+      if (!MODES.includes(v)) {
+        v = null;
+        try { v = localStorage.getItem(THEME_KEY); } catch (e) { /* private mode throws */ }
+      }
       mode = MODES.includes(v) ? v : "system";
     }
     return mode;
@@ -82,6 +89,7 @@ const QEKit = (() => {
     const root = document.documentElement;
     if (m === "light" || m === "dark") root.dataset.theme = m;
     else delete root.dataset.theme;
+    root.dataset.qeMode = m;
   }
   function setMode(m) {
     mode = m;

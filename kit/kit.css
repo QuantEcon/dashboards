@@ -275,9 +275,11 @@ footer b { color: var(--ink-2); font-weight: 600; }
 
 /* ---------- print ----------
    Dashboards get taken into meetings. The palette is forced back to light
-   tokens, or a reader who chose dark prints white text on white paper. */
+   tokens, or a reader who chose dark prints white text on white paper. The
+   selector list includes the automatic dark rule's own selector, which would
+   otherwise outrank a bare :root in Auto mode on a dark system. */
 @media print {
-  :root, :root[data-theme="dark"], :root[data-theme="light"] {
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"], :root[data-theme="light"] {
     color-scheme: light;
     --plane: #ffffff; --surface: #ffffff; --ink: #000000; --ink-2: #333333; --ink-3: #595959;
     --hairline: #cccccc; --border: rgba(0, 0, 0, 0.28);
