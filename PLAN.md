@@ -135,8 +135,8 @@ The amendment gates the renames only. Nothing else waits on it. It is open as a 
   - **Migration policy:** a prefix QEP-3 renames is a rename, not a change of type. Its repositories take the new prefix under the opportunistic-rename policy and keep the old one until then, and `status-*` is named as the former `dashboard-*`.
   - **Alternatives considered:** keeping `status-*`, and naming the directory by its domain under *Exemptions*, each with why it was not chosen.
   - **Version:** `version: 3` → `version: 4`, in the frontmatter and the header table.
-- [ ] 1.2 Acceptance under QEP-1: no objection outstanding, and an approving review from a Core Maintainer other than the author (for example @jstac). Squash-merge.
-- [ ] 1.3 The manual's repository-conventions page follows, as QEP-3 says it will.
+- [x] 1.2 Acceptance under QEP-1: no objection outstanding, and an approving review from a Core Maintainer other than the author (for example @jstac). Squash-merge. (Merged 2026-12-07 as QEP-3 v4.)
+- [x] 1.3 The manual's repository-conventions page follows, as QEP-3 says it will. (Moved to #3, step 7, on 2026-12-07, beside 2.7.)
 
 **Done when** QuantEcon/qeps#59 is merged.
 
@@ -150,21 +150,21 @@ The amendment gates the renames only. Nothing else waits on it. It is open as a 
   - live freshness for public dashboards that publish a manifest;
   - an "about" block with the family's conventions.
 - [x] 2.4 `publish.yml`: validate `dashboards.yml`, generate `family.json`, and deploy with `actions/deploy-pages`.
-- [ ] 2.5 **owner:**
+- [ ] 2.5 **owner:** (steps 1, 3 and 4 done by 2026-12-07. Step 2, the domain verification, is still to confirm: it is not visible from outside the organisation's settings, so check it in the organisation's Pages settings and tick this then.)
   1. Make the repository public.
   2. In the organisation settings, verify `quantecon.org` for GitHub Pages (a TXT record in Route53), which prevents a subdomain takeover.
   3. In Route53, add the CNAME `dashboards.quantecon.org` → `quantecon.github.io`.
   4. In Settings → Pages, set the custom domain (an Actions deploy ignores a `CNAME` file) and enforce HTTPS.
-- [ ] 2.6 Rename the repository to `QuantEcon/dashboards` once the QEP-3 amendment (QuantEcon/qeps#59) merges. GitHub redirects the old name, and the custom domain means the site's URL does not change.
-- [ ] 2.7 Turn the manual's [Dashboards page](https://manual.quantecon.org/stats/dashboards.html) into a pointer to `dashboards.quantecon.org`, and move its Conventions section to `docs/conventions.md` here. (The conventions are moved; the manual's pointer is still to do, in QuantEcon.manual.)
+- [x] 2.6 Rename the repository to `QuantEcon/dashboards` once the QEP-3 amendment (QuantEcon/qeps#59) merges. GitHub redirects the old name, and the custom domain means the site's URL does not change. (Done 2026-12-07.)
+- [ ] 2.7 Turn the manual's [Dashboards page](https://manual.quantecon.org/stats/dashboards.html) into a pointer to `dashboards.quantecon.org`, and move its Conventions section to `docs/conventions.md` here. (The conventions are moved; the manual's pointer is still to do, in QuantEcon.manual. A patch for it is prepared in #12.)
 
 **Done when** `dashboards.quantecon.org` serves the directory over HTTPS, it lists every dashboard with team-only ones labelled, and the manual points at it.
 
 ### Phase 3: kit v1, the manifest and the build step
 
 - [x] 3.1 Agree the token set and the theme key `qe-dashboard-theme`. This is the last open item on `status-projects#29`. Proposed in kit v1 (`qe-dashboard-theme`, with each site's old key migrated once by `theme-early.js`); agreed when that pull request merged.
-- [x] 3.2 Extract the kit from `status-projects/site` into `kit/` (section *Shared building blocks*), add the manifest schema, and tag `kit-v1.0.0`. Switch the hub page to it. Done by the kit v1 pull request, which also adds `theme-early.js`, a demo page and `tests/test_kit.mjs`; the tag `kit-v1.0.0` follows its merge.
-- [x] 3.3 The build step, `assemble/`, in this repository beside the kit (ruled 2026-12-07, rather than `QuantEcon/actions`), with tests and a workflow that runs the action itself. It ships in `kit-v1.1.0`.
+- [x] 3.2 Extract the kit from `status-projects/site` into `kit/` (section *Shared building blocks*), add the manifest schema, and tag `kit-v1.0.0`. Switch the hub page to it. Done by the kit v1 pull request, which also adds `theme-early.js`, a demo page and `tests/test_kit.mjs`. Tagged `kit-v1.0.0` on e48e331 (2026-12-07).
+- [x] 3.3 The build step, `assemble/`, in this repository beside the kit (ruled 2026-12-07, rather than `QuantEcon/actions`), with tests and a workflow that runs the action itself. Merged as #11 and tagged `kit-v1.1.0` on 9d42726 (2026-12-07).
 - [ ] 3.4 Adopt it in `status-translations`. Its collector writes `qe.dashboard.json` (7 / 14 days); the site uses the vendored kit and reads the old `st-theme` key once to migrate it; the workflows assemble with the action. The site stays on Pages until phase 5, which ignores `_headers`, and Pages already sends permissive CORS. The hub reads its freshness live.
 - [ ] 3.5 Adopt it in `status-projects` **after `#107`** (phase 4), so its deploy runs the build step → `deploy-cloudflare`. Its collector writes the manifest (1 / 3 days) with `visibility: team`; it reads `sp-theme` once to migrate it; and `architecture.html` loses its Google Fonts load.
 
@@ -220,10 +220,10 @@ This phase is inside `status-projects#23`, whose order is unchanged. It adds R9 
 
 | Step | Phase | Where |
 |---|---|---|
-| Make `QuantEcon/dashboard` public | 2.5 | GitHub repository settings |
-| Verify `quantecon.org` for Pages; set the Pages custom domain and enforce HTTPS | 2.5 | GitHub organisation and repository settings, plus a TXT record in Route53 |
-| CNAME `dashboards.quantecon.org` → `quantecon.github.io` | 2.5 | Route53 |
-| Approving review of the QEP-3 amendment, QuantEcon/qeps#59 (a Core Maintainer other than the author) | 1.2 | `QuantEcon/qeps` |
+| Make the repository public (done 2026-12-07) | 2.5 | GitHub repository settings |
+| Verify `quantecon.org` for Pages (to confirm); set the Pages custom domain and enforce HTTPS (done) | 2.5 | GitHub organisation and repository settings, plus a TXT record in Route53 |
+| CNAME `dashboards.quantecon.org` → `quantecon.github.io` (done) | 2.5 | Route53 |
+| Approving review of the QEP-3 amendment, QuantEcon/qeps#59 (a Core Maintainer other than the author) (done 2026-12-07) | 1.2 | `QuantEcon/qeps` |
 | Worker `dashboard-projects`: placeholder, Access, scoped token, repository secrets | 4.1 | Cloudflare, `status-projects` secrets |
 | Refusal message | 4.2 | Cloudflare Zero Trust (`infrastructure#18`) |
 | Delete `status-projects-members`, its Access application and its token | 4.6 | Cloudflare |
