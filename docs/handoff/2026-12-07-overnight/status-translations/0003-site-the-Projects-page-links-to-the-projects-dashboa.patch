@@ -1,4 +1,4 @@
-From 283f7749b069005df4797d624cc113adf83a1e69 Mon Sep 17 00:00:00 2001
+From a0dfbdf9f725cc42b66a225e82cbc19e91fc047b Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 7 Dec 2026 08:25:08 +0000
 Subject: [PATCH 3/3] site: the Projects page links to the projects dashboard
@@ -24,7 +24,7 @@ Claude-Session: https://claude.ai/code/session_01HvzxXofeh6Epws5B82fiPT
  3 files changed, 31 insertions(+), 130 deletions(-)
 
 diff --git a/README.md b/README.md
-index 31dbcb7..2876f25 100644
+index de107b8..9d76283 100644
 --- a/README.md
 +++ b/README.md
 @@ -4,7 +4,7 @@

@@ -27,10 +27,10 @@ Run each `git am` from a status-translations checkout, with the path to this fol
 
 ### 0002: the kit
 
-The pages load the kit, and `app.js` draws the masthead, tabs, theme switch and freshness badge through `QEKit`. That adds the family bar. Both deploy jobs replace their `cp` commands with the build step, `QuantEcon/dashboards/assemble@kit-v1.1.0`, which vendors the kit into the site.
+The pages load the kit, and `app.js` draws the masthead, tabs, theme switch and freshness badge through `QEKit`. That adds the family bar. All three deploy jobs (in `publish.yml`, `collect.yml` and the monthly `textstrata.yml`) replace their `cp` commands with the build step, `QuantEcon/dashboards/assemble@kit-v1.1.0`, which vendors the kit into the site. Each job deploys the whole site, so one left on `cp` would publish pages that cannot find `QEKit`.
 
 **Prerequisites:**
-- QuantEcon/dashboards#11 is merged and the tag `kit-v1.1.0` is pushed. The build step does not exist at any tag before that, so both deploy jobs would fail.
+- QuantEcon/dashboards#11 is merged and the tag `kit-v1.1.0` is pushed. The build step does not exist at any tag before that, so all three deploy jobs would fail.
 - `data/qe.dashboard.json` exists on `main` (0001, then one collection). The build step refuses to run without it.
 
 **What a reader sees: nothing new but the family bar.** Kit v1 took its base styles from the projects dashboard where the two sites differed, and five of those differences show on this site: tabular figures throughout, underlined links in prose, table headings that do not wrap, a border on badges, and the `<code>` font. On a narrow screen the tabs also wrap differently. The patch adds one commented block to `style.css` that puts this site's rules back. With it, all four pages render **pixel-identical** to today in both themes, at 1280px and at 390px, apart from the family bar. That was checked with the bar hidden, against today's site, in Chromium.
