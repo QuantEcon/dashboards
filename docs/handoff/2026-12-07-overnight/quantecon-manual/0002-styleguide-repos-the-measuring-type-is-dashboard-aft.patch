@@ -1,0 +1,165 @@
+From f9f122f46c87c62ba322453167062243254bac24 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 08:28:12 +0000
+Subject: [PATCH 2/2] styleguide/repos: the measuring type is dashboard-*,
+ after QEP-3 v4
+
+QEP-3 v4 renamed the status-{domain} type to dashboard-{domain} and reserved
+the singleton dashboards for the directory of every dashboard. This page now
+uses the new type throughout, says that existing status-* repositories keep
+their names until each is renamed, updates the anatomy (the manifest, the
+shared kit, Pages or a Worker) and the visibility rule (public or team), and
+replaces the retired 'dashboard' reserved name with 'dashboards'.
+
+The page's other types (workflow-*, the audit naming) are left as they are;
+they differ from QEP-3 v4 in ways outside this change.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HvzxXofeh6Epws5B82fiPT
+---
+ manual/styleguide/repos.md | 56 ++++++++++++++++++++------------------
+ 1 file changed, 30 insertions(+), 26 deletions(-)
+
+diff --git a/manual/styleguide/repos.md b/manual/styleguide/repos.md
+index 0cbe40a..e17689f 100644
+--- a/manual/styleguide/repos.md
++++ b/manual/styleguide/repos.md
+@@ -17,29 +17,31 @@ The prefix of a repository name encodes what the repo is *for*. Use this table t
+ | `lecture-{name}` | a published lecture series | ongoing | humans | public |
+ | `book-{name}` | a textbook project | ongoing | humans | private |
+ | `project-{name}` | *"we are planning and deciding"* — the narrative home for an initiative or program | **goal-scoped** — lives and dies with its goal (initiatives end; programs run long) | humans | private |
+-| `status-{domain}` | *"we are measuring"* — a living dashboard of facts about a domain | **ongoing** — outlives any project | automation | public (typically) |
++| `dashboard-{domain}` | *"we are measuring"* — a living dashboard of facts about a domain | **ongoing** — outlives any project | automation | public or team |
+ | `workspace-{collection}` | *"we are operating across a repo family"* — a cross-repo tooling bench | ongoing | humans | private |
+ | `workflow-{name}` | *"the org does this on a schedule"* — automation that acts | ongoing | automation | public/private |
+ | `action-{name}` | a reusable GitHub Action consumed by other repos' workflows | ongoing | humans | public |
+ 
+-The four org-level types map onto verbs: `project-*` **decides** (plans, records why), `workspace-*` **operates** (humans executing across a repo family, by hand), `workflow-*` **automates** (machines acting on a schedule), and `status-*` **measures** (machines reporting the resulting state).
++The four org-level types map onto verbs: `project-*` **decides** (plans, records why), `workspace-*` **operates** (humans executing across a repo family, by hand), `workflow-*` **automates** (machines acting on a schedule), and `dashboard-*` **measures** (machines reporting the resulting state).
++
++`dashboard-*` was `status-*` until [QEP-3](https://github.com/QuantEcon/qeps/blob/main/qeps/qep-0003-repository-naming-and-types.md) v4 renamed the type. Repositories created as `status-*` (`status-projects`, `status-translations`, `status-lectures`) keep their names until each is renamed in its own tracker: QEP-3 renames opportunistically, never in bulk.
+ 
+ ### Choosing a type: four questions
+ 
+ When a new piece of work needs a repo (or an existing artifact needs a home), ask:
+ 
+-1. **Does it live and die with a goal?** Work organized around a goal — an initiative that ends, or a program that runs long → `project-*`. Work tied to a domain, repo family or routine that persists regardless of any particular goal → `status-*`, `workspace-*`, `workflow-*`, or `action-*`.
+-2. **Who writes most of the commits?** Humans writing narrative, plans and decisions → `project-*` or `workspace-*`. A scheduled collector or bot → `status-*` or `workflow-*`.
+-3. **Who is the audience?** The team (candid notes, unannounced plans) → private (`project-*`, `workspace-*`). Anyone, linkable from public pages → public (`status-*`, `action-*`).
+-4. **If the repo were deleted, what is lost?** Decisions and rationale that exist nowhere else → `project-*`. State that a collector can recompute (minus history) → `status-*`.
++1. **Does it live and die with a goal?** Work organized around a goal — an initiative that ends, or a program that runs long → `project-*`. Work tied to a domain, repo family or routine that persists regardless of any particular goal → `dashboard-*`, `workspace-*`, `workflow-*`, or `action-*`.
++2. **Who writes most of the commits?** Humans writing narrative, plans and decisions → `project-*` or `workspace-*`. A scheduled collector or bot → `dashboard-*` or `workflow-*`.
++3. **Who is the audience?** The team (candid notes, unannounced plans) → private (`project-*`, `workspace-*`). Anyone, linkable from public pages → public (`dashboard-*`, `action-*`).
++4. **If the repo were deleted, what is lost?** Decisions and rationale that exist nowhere else → `project-*`. State that a collector can recompute (minus history) → `dashboard-*`.
+ 
+-### `project-*` vs `status-*`
++### `project-*` vs `dashboard-*`
+ 
+ These two are the easiest to confuse, because every project wants a dashboard. The split rule:
+ 
+-> **`status-*` holds the numbers; `project-*` holds the narrative.**
++> **`dashboard-*` holds the numbers; `project-*` holds the narrative.**
+ 
+-A `project-*` repo answers *"what are we doing and why?"* — roadmap, decision register, research findings, dated reports. A `status-*` repo answers *"what is true right now?"* — coverage, freshness, configuration, health — collected by automation on a cadence.
++A `project-*` repo answers *"what are we doing and why?"* — roadmap, decision register, research findings, dated reports. A `dashboard-*` repo answers *"what is true right now?"* — coverage, freshness, configuration, health — collected by automation on a cadence.
+ 
+ Three reasons to keep them separate rather than putting the dashboard inside the project repo:
+ 
+@@ -47,11 +49,11 @@ Three reasons to keep them separate rather than putting the dashboard inside the
+ - **Commit traffic.** A nightly collector writes data commits that would drown a project repo's decision history. Machine-written and human-written repos age differently.
+ - **Visibility.** Project repos are private (candid planning); dashboards are typically public facts computed from public state, published via GitHub Pages and linkable from anywhere.
+ 
+-**Graduation rule.** Dashboards typically start life *inside* a `project-*` repo as hand-maintained tables — that is fine for incubation. Once the numbers are collected automatically on a cadence, they graduate to a `status-*` repo. The project repo keeps a narrative layer (interpretation, phase context, campaign notes) that links to the live dashboard rather than duplicating its numbers.
++**Graduation rule.** Dashboards typically start life *inside* a `project-*` repo as hand-maintained tables — that is fine for incubation. Once the numbers are collected automatically on a cadence, they graduate to a `dashboard-*` repo. The project repo keeps a narrative layer (interpretation, phase context, campaign notes) that links to the live dashboard rather than duplicating its numbers.
+ 
+-**Worked example.** The translation program: [project-translation](https://github.com/QuantEcon/project-translation) (private) holds the i18n roadmap, decision register, research and dated program reports; [status-translations](https://github.com/QuantEcon/status-translations) (public) holds the collector, the versioned data (`data/latest.json` + append-only `data/history/`) and the Pages dashboard tracking coverage and freshness per language edition. Whether the i18n project is one day archived or runs on indefinitely as a program, `status-translations` continues independently as the maintenance dashboard.
++**Worked example.** The translation program: [project-translation](https://github.com/QuantEcon/project-translation) (private) holds the i18n roadmap, decision register, research and dated program reports; [status-translations](https://github.com/QuantEcon/status-translations) (public, to be renamed `dashboard-translations`) holds the collector, the versioned data (`data/latest.json` + append-only `data/history/`) and the Pages dashboard tracking coverage and freshness per language edition. Whether the i18n project is one day archived or runs on indefinitely as a program, `status-translations` continues independently as the maintenance dashboard.
+ 
+-**Not project management.** `status-*` repos measure the *product* (the state of the world); they do not track the *work*. Work tracking — issues, phases, on-track/at-risk — lives in GitHub Issues/Projects (see [meta#332](https://github.com/QuantEcon/meta/issues/332)). Directory duty sits with the manual's [Dashboards](../stats/dashboards.md) page, which lists every live dashboard. The [dashboard](https://github.com/QuantEcon/dashboard) repo (private) is reserved for the boards a static `status-*` page cannot carry — advanced analytics and Grafana-style views over live data — rather than for linking out; its original hub brief was retired on 2026-09-08.
++**Not project management.** `dashboard-*` repos measure the *product* (the state of the world); they do not track the *work*. Work tracking — issues, phases, on-track/at-risk — lives in GitHub Issues/Projects (see [meta#332](https://github.com/QuantEcon/meta/issues/332)). Directory duty sits with the hub at [dashboards.quantecon.org](https://dashboards.quantecon.org), built from the reserved [dashboards](https://github.com/QuantEcon/dashboards) repository; the manual's [Dashboards](../stats/dashboards.md) page points there.
+ 
+ ### `project-*` vs `workspace-*`
+ 
+@@ -99,39 +101,41 @@ A `project-*` repo is the durable, human-authored record of an initiative or pro
+ | `NEXT-STEPS.md` | immediate actions and the **decision register** (date, decision, why / alternatives) |
+ | `research/` | dated, verified point-in-time findings (audits, inventories) |
+ | `reports/` | dated program status reports |
+-| `status/` or notes dirs | narrative status layer — interpretation and context, linking to the live `status-*` dashboard for numbers |
++| `status/` or notes dirs | narrative status layer — interpretation and context, linking to the live `dashboard-*` site for numbers |
+ | `CLAUDE.md` / `AGENTS.md` | session orientation for AI-assisted work |
+ 
+-**Lifecycle.** Projects are goal-scoped: the repo lives and dies with its goal, not with any repo family. Some goals are *initiatives* with phases and an intended end state; others are *programs* that run indefinitely (a translation program coordinates language editions for as long as they exist). Archive the repo when — and only when — the goal is achieved or absorbed into routine maintenance: its decision register remains the historical record, while any dashboard it incubated lives on as a `status-*` repo and any command bench it carried is retired or promoted to a `workspace-*`.
++**Lifecycle.** Projects are goal-scoped: the repo lives and dies with its goal, not with any repo family. Some goals are *initiatives* with phases and an intended end state; others are *programs* that run indefinitely (a translation program coordinates language editions for as long as they exist). Archive the repo when — and only when — the goal is achieved or absorbed into routine maintenance: its decision register remains the historical record, while any dashboard it incubated lives on as a `dashboard-*` repo and any command bench it carried is retired or promoted to a `workspace-*`.
+ 
+ Note: some older repos use the dot form `project.{name}` (e.g. `project.lecture-mojo`); new project repos use the dash form `project-{name}`.
+ 
+-## Status dashboards
++## Dashboards
+ 
+ | Name | Description | Visibility |
+ |------|---------------------------| --------- |
+-| status-{domain} | A long-lived, automatically updated dashboard reporting the current state of a domain (e.g. `status-lectures`, `status-translations`) | public (typically) |
++| dashboard-{domain} | A long-lived, automatically updated dashboard reporting the current state of a domain (e.g. `dashboard-projects`, `dashboard-translations`; both still named `status-*` until renamed) | public or team |
+ 
+-A `status-*` repo is a **living reporter**: data store + collector + static dashboard, named for the *domain it measures* (not for the project that created it), because it keeps running long after any project ends.
++A `dashboard-*` repo is a **living reporter**: data store + collector + static dashboard, named for the *domain it measures* (not for the project that created it), because it keeps running long after any project ends.
+ 
+-**Anatomy** (reference models: `status-lectures`, `status-translations`):
++**Anatomy** (reference models: `status-translations`, `status-projects`):
+ 
+ | Path | Role |
+ |------|------|
+ | `collector/` | the script that computes the numbers, plus `config.json` for editorial facts the collector cannot compute (titles, phase labels, pipeline notes) |
+ | `data/latest.json` | the current snapshot — the versioned **data contract** that the site and any external consumer read |
+ | `data/history/` | dated snapshots, append-only — trend views come free later |
+-| `site/` | the dashboard: a static, dependency-free page deployed to GitHub Pages |
++| `data/qe.dashboard.json` | the manifest: slug, visibility, collection time and freshness thresholds, which the hub reads |
++| `site/` | the dashboard: static, dependency-free pages, built with the family's shared kit and deployed to GitHub Pages or a Cloudflare Worker |
+ | `.github/workflows/` | `collect` (cron → commit fresh data) and `publish` (deploy `site/` + `data/` to Pages) |
+ 
+ **Principles**
+ 
+ - **Domain-scoped, not project-scoped.** The repo monitors a thing QuantEcon maintains (lecture builds, translations); it is not a project deliverable and does not close with a project.
+-- **Usually public.** Most dashboards compute every fact from public GitHub state (no credentials beyond `GITHUB_TOKEN`) and publish via Pages so anyone can link to them. This is a norm rather than a hard rule — a dashboard over sensitive facts (e.g. costs) can be private.
++- **Public or team, declared by the repository.** Most dashboards compute every fact from public GitHub state and publish so anyone can link to them. A dashboard over facts that must not travel (private repositories, costs) is `team`: served behind Cloudflare Access to members of the GitHub team `dashboards`.
+ - **Machine-written.** Commit history is dominated by the collector; humans touch only the collector, config and site.
+ - **Data, not narrative.** Numbers plus minimal labels. Interpretation, decisions and plans belong in the owning `project-*` repo or `meta`.
+-- **Self-contained and relocatable.** The static site plus the versioned data contract means the dashboard can move (e.g. under a future reporting hub) by moving files and updating one URL.
+-- **Canonical counting rules live here.** When a status repo and hand-maintained project notes disagree on a metric, the status repo's documented rule is canonical for reporting.
++- **Self-contained and relocatable.** The static site plus the versioned data contract means the dashboard can move by moving files and updating one URL: its entry in the hub's `dashboards.yml`.
++- **Shared tooling is not a dashboard.** The family's kit and build step live in the reserved `dashboards` repository; a template or action that serves dashboards takes its own type (`template-dashboard`, an action), never the `dashboard-` prefix, which would read as a dashboard *of* that tool.
++- **Canonical counting rules live here.** When a dashboard repo and hand-maintained project notes disagree on a metric, the dashboard repo's documented rule is canonical for reporting.
+ 
+ ## Workspaces
+ 
+@@ -141,9 +145,9 @@ A `status-*` repo is a **living reporter**: data store + collector + static dash
+ 
+ A `workspace-*` repo is distinct from `project-*`: a `project-*` repo plans and tracks an initiative, whereas a `workspace-*` repo operates across an existing family of repositories (clone-all, run commands across the set, coordinate multi-repo changes).
+ 
+-**Scope and lifecycle.** A workspace is scoped to the *repo family*, not to any initiative — hence `workspace-{collection}`, never `workspace-{project}`. It serves two kinds of work equally: routine maintenance sweeps (dependency bumps, config normalization) and the execution of project rollouts (the project decides a change; the workspace is where the multi-repo branch/edit/PR cycle actually happens). Like a `status-*` repo, it outlives every project that passes through it: it persists as long as the collection does. See *`project-*` vs `workspace-*`* in the decision guide above for the goal-vs-fleet test and the conditions under which a family is workspace-ready.
++**Scope and lifecycle.** A workspace is scoped to the *repo family*, not to any initiative — hence `workspace-{collection}`, never `workspace-{project}`. It serves two kinds of work equally: routine maintenance sweeps (dependency bumps, config normalization) and the execution of project rollouts (the project decides a change; the workspace is where the multi-repo branch/edit/PR cycle actually happens). Like a `dashboard-*` repo, it outlives every project that passes through it: it persists as long as the collection does. See *`project-*` vs `workspace-*`* in the decision guide above for the goal-vs-fleet test and the conditions under which a family is workspace-ready.
+ 
+-**Graduation rule.** The workspace is also where cross-repo procedures are rehearsed by hand; once a procedure becomes routine and mechanical, it graduates into `workflow-*` or `action-*` automation — the same incubation relationship `project-*` has to `status-*` dashboards.
++**Graduation rule.** The workspace is also where cross-repo procedures are rehearsed by hand; once a procedure becomes routine and mechanical, it graduates into `workflow-*` or `action-*` automation — the same incubation relationship `project-*` has to `dashboard-*` repos.
+ 
+ **Anatomy.** A workspace holds tooling and configuration only — it never vendors lecture/book content:
+ 
+@@ -176,7 +180,7 @@ Singleton repos with an org-wide role:
+ |------|---------------------------|
+ | meta | Cross-repo issues and discussion — proposals start here |
+ | qeps | QuantEcon Enhancement Proposals — durable records of cross-repo and governance decisions |
+-| dashboard | Curated presentation hub for stakeholders — links out to `status-*` dashboards; does not host their data |
++| dashboards | The directory of every QuantEcon dashboard, at [dashboards.quantecon.org](https://dashboards.quantecon.org), with the family's shared kit and build step; links to dashboards and hosts none |
+ | manual (QuantEcon.manual) | This manual — operations, style guide, conventions |
+ | grant-admin | Grant administration |
+ | grant-fundraising | Proposal development for funding opportunities |
+@@ -192,5 +196,5 @@ Lighter conventions, listed for completeness:
+ | test-{name} | Disposable test doubles and CI targets for actions/tooling (e.g. `test-translation-sync`); archive when the pilot ends |
+ | template-{name} | Template repositories (e.g. `template-lecture-repo`) |
+ | contractor-{name} | Payment artifacts for an individual RA/contractor (private) |
+-| audit.{yyyy-mm}.{topic} | A dated, point-in-time audit (e.g. `audit.2026-05.style-guide`) — frozen once published, unlike a living `status-*` dashboard |
++| audit.{yyyy-mm}.{topic} | A dated, point-in-time audit (e.g. `audit.2026-05.style-guide`) — frozen once published, unlike a living `dashboard-*` repo |
+ | benchmark.{topic} | Benchmark datasets and evaluation harnesses (e.g. `benchmark.translate-zh-cn`) |
+-- 
+2.43.0
+

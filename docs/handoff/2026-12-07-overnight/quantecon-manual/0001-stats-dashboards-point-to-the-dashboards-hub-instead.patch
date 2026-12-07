@@ -1,0 +1,67 @@
+From 35b6e5d76e5d9fb1015377913acfa0bde0711ad6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 08:28:12 +0000
+Subject: [PATCH 1/2] stats/dashboards: point to the dashboards hub instead of
+ keeping a list
+
+QuantEcon's dashboards are now listed at dashboards.quantecon.org, built from
+dashboards.yml in QuantEcon/dashboards. This page explains where things live
+and how to add a dashboard, and no longer keeps its own table, which would
+drift from the hub's. It also drops the paragraph on the old private
+QuantEcon/dashboard repository, now the public QuantEcon/dashboards.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HvzxXofeh6Epws5B82fiPT
+---
+ manual/stats/dashboards.md | 29 ++++++++++++-----------------
+ 1 file changed, 12 insertions(+), 17 deletions(-)
+
+diff --git a/manual/stats/dashboards.md b/manual/stats/dashboards.md
+index 29fdb42..d019510 100644
+--- a/manual/stats/dashboards.md
++++ b/manual/stats/dashboards.md
+@@ -1,29 +1,24 @@
+ (stats/dashboards)=
+ # Dashboards
+ 
+-A directory of QuantEcon's live status dashboards — what each one tracks, where it lives, and how it stays fresh.
++QuantEcon's dashboards are listed at **[dashboards.quantecon.org](https://dashboards.quantecon.org)**, the hub of the dashboard family. This page explains where things live. It no longer keeps its own list, which would only drift from the hub's.
+ 
+-QuantEcon programs report status through small, self-updating dashboards: a collector computes facts from live GitHub state on a schedule, commits or regenerates a JSON data store, and a static site on GitHub Pages renders it. No credentials beyond `GITHUB_TOKEN`; every number is reproducible from public state.
++## The hub
+ 
+-## Live dashboards
++The hub is built from one hand-kept file, [`dashboards.yml`](https://github.com/QuantEcon/dashboards/blob/main/dashboards.yml), in [QuantEcon/dashboards](https://github.com/QuantEcon/dashboards). For each dashboard it shows what the dashboard tracks, how often it is collected, who can open it, and, for a public dashboard, how fresh its data is. The same repository holds the family's shared kit (its look, the theme switch, the freshness badge and the bar linking every dashboard to the others) and the build step that ships the kit with each dashboard.
+ 
+-| Dashboard | Tracks | Refresh | Source repo |
+-|---|---|---|---|
+-| [Translation progress](https://quantecon.github.io/status-translations/) | Coverage, per-lecture freshness, automation wiring, and review state for every language edition, grouped by English source series. Three pages: overview, rollout lifecycle, per-lecture sync detail. | Nightly collector (03:17 UTC) | [status-translations](https://github.com/QuantEcon/status-translations) |
+-| [Data audit & migration tracker](https://quantecon.github.io/data-lectures/) | Dataset hosting patterns across the Python-family lecture repos, and the migration of static data into the canonical data repository — per-dataset lifecycle with the PRs that moved it. | On push, weekly, and manual dispatch; strict build fails on inconsistency | [data-lectures](https://github.com/QuantEcon/data-lectures) |
+-| [Portfolio status](https://quantecon.github.io/status-projects/) | What projects the organisation has across every programme and how each is going — a reviewed registry of declared facts (stage, priority, owner) graded against what the collector observes on each project's tracker issue, with a pipeline board and a priority/health triage matrix. | Twice daily (01:30 and 06:30 UTC), and on any merge that touches the registry | [status-projects](https://github.com/QuantEcon/status-projects) (private) |
++The hub links to dashboards; it does not host them. Each dashboard is its own repository and its own site.
+ 
+-The [Execution Statistics](lectures.md) page on this site complements these: it reports live build/execution health for each published lecture website.
++## What a dashboard is
+ 
+-## Repos without a live site yet
++A `dashboard-{domain}` repository (see the [repository types](../styleguide/repos.md)) measures one domain: a collector computes facts from live state on a schedule, commits a versioned JSON data store, and a static site renders it. Repositories created as `status-*` keep that name until each is renamed under QEP-3.
+ 
+-- [status-lectures](https://github.com/QuantEcon/status-lectures) — build/environment-configuration reporting for the lecture series (in-repo JSON store; Pages site not yet deployed).
+-- `QuantEcon/dashboard` (private) — reserved for hosting dashboards that are too heavy for a static page: advanced analytics and Grafana-style boards over live data, at `dashboards.quantecon.org`. Nothing is built yet. Its original brief — a curated hub that links out rather than hosting — was retired on 2026-09-08, because this page already does the linking; the intent recorded on [QuantEcon/dashboard#1](https://github.com/QuantEcon/dashboard/issues/1) (private) is that it eventually becomes one home for every QuantEcon dashboard, public and private, with what a visitor sees decided by who they are.
++- **Who can see it.** Each repository declares its dashboard `public` or `team`. A team dashboard is served behind Cloudflare Access and opens only for members of the GitHub team `dashboards`. The hub lists both kinds, because its list is public, and marks a team dashboard with a lock.
++- **Freshness.** Every page says when its data was collected, so a stale dashboard announces itself instead of quietly misleading. The thresholds follow the collection cadence: a nightly collector turns orange after 7 days and red after 14, while a dashboard collected twice a day turns orange after 1 and red after 3. Each dashboard publishes its thresholds in a manifest, `qe.dashboard.json`, which the hub reads for its freshness badges.
++- **History.** Collectors keep dated snapshots in `data/history/`, so trend views come free once the history accumulates.
+ 
+-## Conventions
++The [Execution Statistics](lectures.md) page on this site complements the dashboards: it reports live build and execution health for each published lecture website.
+ 
+-- **`status-*` pattern**: data lives with its collection pipeline; each dashboard repo is self-contained (site + versioned data contract) so it can relocate cheaply if the org's reporting strategy changes ([meta#332](https://github.com/QuantEcon/meta/issues/332), [meta#321](https://github.com/QuantEcon/meta/issues/321)).
+-- **Freshness badges**: pages state when their data was collected, so a stale dashboard announces itself instead of quietly misleading. The thresholds follow the collection cadence rather than a single org-wide rule — green within 7 days, orange past one week, red past two weeks for a nightly collector; the portfolio dashboard collects twice daily and so turns orange after 1 day and red after 3 days, because at 7 and 14 days its badge would stay green through six consecutive failed collections.
+-- **History**: collectors append dated snapshots (`data/history/`), so trend views come free once history accumulates.
++## Adding a dashboard
+ 
+-When you add a dashboard, list it here.
++Open a pull request on QuantEcon/dashboards that adds the dashboard to `dashboards.yml`. The [conventions](https://github.com/QuantEcon/dashboards/blob/main/docs/conventions.md) there cover naming, visibility, the manifest and the kit.
+-- 
+2.43.0
+

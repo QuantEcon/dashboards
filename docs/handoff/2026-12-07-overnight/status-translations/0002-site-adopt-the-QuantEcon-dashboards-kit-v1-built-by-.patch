@@ -1,0 +1,400 @@
+From 92586160ba7258757537a2dfc310b165b61da0a5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 7 Dec 2026 08:24:12 +0000
+Subject: [PATCH 2/3] site: adopt the QuantEcon dashboards kit v1, built by the
+ dashboards build step
+
+The masthead, tabs, theme switch and freshness badge now come from the shared
+kit (QEKit), which adds the family bar linking the other QuantEcon dashboards
+and the hub. The kit is not kept here: all three deploy jobs (publish,
+collect and textstrata) run QuantEcon/dashboards/assemble@kit-v1.1.0, which
+checks data/qe.dashboard.json, copies site/ and data/, and vendors the kit from
+that tag.
+
+- Each page loads kit/theme-early.js with data-legacy="st-theme", so a
+  reader's saved theme carries over to the family's key on the first visit.
+- app.js draws the chrome once and fills in the dateline when the data
+  arrives, with the 7/14-day thresholds the manifest publishes.
+- style.css gains one block that puts this site's look back where the kit's
+  base rules differ (tabular figures, underlined prose links, table heading
+  wrapping, badge borders, <code>, tab wrapping on narrow screens). With it,
+  every page renders pixel-identical to before apart from the family bar, in
+  both themes, at 1280px and 390px. Delete the block to take the family's
+  look instead.
+- The build step allows inline scripts and style attributes in the CSP it
+  writes for a Worker, until the pages' inline scripts move to files. Pages
+  ignores _headers.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HvzxXofeh6Epws5B82fiPT
+---
+ .github/workflows/collect.yml    | 17 ++++---
+ .github/workflows/publish.yml    | 17 ++++---
+ .github/workflows/textstrata.yml | 14 +++---
+ README.md                        | 15 +++++-
+ site/app.js                      | 86 ++++++++++++--------------------
+ site/index.html                  |  4 +-
+ site/projects.html               |  4 +-
+ site/rollout.html                |  4 +-
+ site/style.css                   | 22 ++++++++
+ site/sync.html                   |  4 +-
+ 10 files changed, 109 insertions(+), 78 deletions(-)
+
+diff --git a/.github/workflows/collect.yml b/.github/workflows/collect.yml
+index 1401ca5..f5d7915 100644
+--- a/.github/workflows/collect.yml
++++ b/.github/workflows/collect.yml
+@@ -56,13 +56,18 @@ jobs:
+       - uses: actions/checkout@v4
+         with:
+           ref: main
+-      - name: Assemble site
+-        run: |
+-          mkdir dist
+-          cp site/* dist/
+-          cp -r data dist/data
++      # The dashboards build step: checks data/qe.dashboard.json, copies site/
++      # and data/, vendors the kit into kit/ from the same tag, and writes the
++      # _headers file a Worker will read (GitHub Pages ignores it). The inline
++      # allowances cover the pages' inline <script> blocks and style="width"
++      # meters until they move to files (QuantEcon/dashboards, kit/_headers.base).
++      - id: assemble
++        uses: QuantEcon/dashboards/assemble@kit-v1.1.0
++        with:
++          allow-inline-scripts: 'true'
++          allow-inline-styles: 'true'
+       - uses: actions/upload-pages-artifact@v3
+         with:
+-          path: dist
++          path: ${{ steps.assemble.outputs.out-dir }}
+       - id: deployment
+         uses: actions/deploy-pages@v4
+diff --git a/.github/workflows/publish.yml b/.github/workflows/publish.yml
+index 154aee5..57df919 100644
+--- a/.github/workflows/publish.yml
++++ b/.github/workflows/publish.yml
+@@ -22,13 +22,18 @@ jobs:
+       url: ${{ steps.deployment.outputs.page_url }}
+     steps:
+       - uses: actions/checkout@v4
+-      - name: Assemble site
+-        run: |
+-          mkdir dist
+-          cp site/* dist/
+-          cp -r data dist/data
++      # The dashboards build step: checks data/qe.dashboard.json, copies site/
++      # and data/, vendors the kit into kit/ from the same tag, and writes the
++      # _headers file a Worker will read (GitHub Pages ignores it). The inline
++      # allowances cover the pages' inline <script> blocks and style="width"
++      # meters until they move to files (QuantEcon/dashboards, kit/_headers.base).
++      - id: assemble
++        uses: QuantEcon/dashboards/assemble@kit-v1.1.0
++        with:
++          allow-inline-scripts: 'true'
++          allow-inline-styles: 'true'
+       - uses: actions/upload-pages-artifact@v3
+         with:
+-          path: dist
++          path: ${{ steps.assemble.outputs.out-dir }}
+       - id: deployment
+         uses: actions/deploy-pages@v4
+diff --git a/.github/workflows/textstrata.yml b/.github/workflows/textstrata.yml
+index 55b2474..904d98e 100644
+--- a/.github/workflows/textstrata.yml
++++ b/.github/workflows/textstrata.yml
+@@ -92,13 +92,15 @@ jobs:
+       - uses: actions/checkout@v4
+         with:
+           ref: main
+-      - name: Assemble site
+-        run: |
+-          mkdir dist
+-          cp site/* dist/
+-          cp -r data dist/data
++      # The dashboards build step, as in collect.yml and publish.yml: this job
++      # deploys the whole site, so it must vendor the kit too.
++      - id: assemble
++        uses: QuantEcon/dashboards/assemble@kit-v1.1.0
++        with:
++          allow-inline-scripts: 'true'
++          allow-inline-styles: 'true'
+       - uses: actions/upload-pages-artifact@v3
+         with:
+-          path: dist
++          path: ${{ steps.assemble.outputs.out-dir }}
+       - id: deployment
+         uses: actions/deploy-pages@v4
+diff --git a/README.md b/README.md
+index 5c3cde1..de107b8 100644
+--- a/README.md
++++ b/README.md
+@@ -25,6 +25,17 @@ Translation health is two-dimensional: **coverage** (how much of the source seri
+ 
+ Editorial facts the collector can't compute (series titles, phase labels, review-campaign notes, the language pipeline) live in `collector/config.json`. To add a language or series, extend that file.
+ 
++## The dashboards kit
++
++The masthead, tabs, theme switch, freshness badge and the family bar linking the other QuantEcon dashboards come from the shared kit in [QuantEcon/dashboards](https://github.com/QuantEcon/dashboards/tree/main/kit). The kit is not kept in this repository. All three deploy jobs (in `publish.yml`, `collect.yml` and `textstrata.yml`) run the dashboards build step, `QuantEcon/dashboards/assemble@kit-v1.1.0`, which checks `data/qe.dashboard.json`, copies `site/` and `data/`, and vendors the kit into `kit/` from that same tag. To move to a newer kit, change the tag in all three workflows.
++
++To preview the site locally, assemble it with the same script and serve the result:
++
++```bash
++git clone --depth 1 --branch kit-v1.1.0 https://github.com/QuantEcon/dashboards /tmp/dashboards
++node /tmp/dashboards/assemble/assemble.mjs && python3 -m http.server -d dist
++```
++
+ ## Layout
+ 
+ ```
+@@ -40,8 +51,8 @@ site/
+   rollout.html        # Rollout tracker: per-edition lifecycle steppers
+   sync.html           # Sync detail: per-lecture cells + orphan files
+   projects.html       # Translation projects, read live from the status-projects registry
+-  style.css           # shared design system (light/dark themes)
+-  app.js              # shared chrome: nav, freshness badge, theme toggle, data loading
++  style.css           # this dashboard's own styles, after the kit's (light/dark themes)
++  app.js              # shared chrome through the dashboards kit (QEKit), data loading
+ collector/
+   collect.py          # computes the numbers (git + gh + python stdlib)
+   verdicts.py         # captures review-verdict blocks into data/verdicts.jsonl
+diff --git a/site/app.js b/site/app.js
+index bb06e74..a3d7121 100644
+--- a/site/app.js
++++ b/site/app.js
+@@ -1,42 +1,21 @@
+ /* Shared chrome + data loading for the status-translations dashboard.
+-   Each page defines render(DATA) and calls STDash.boot({page, render}). */
++   Each page defines render(DATA) and calls STDash.boot({page, render}).
++
++   The masthead, tabs, theme switch, freshness badge and the family bar come
++   from the QuantEcon dashboards kit (kit/kit.js, the global QEKit), which the
++   build step vendors into kit/ at a pinned tag. The kit's theme-early.js, in
++   each page's <head>, applies the reader's theme before paint and carries a
++   choice saved under the old "st-theme" key over to the family's key. */
+ "use strict";
+ 
+ const STDash = (() => {
+-  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
++  const esc = QEKit.esc;
+   const gh = (repo) => `https://github.com/QuantEcon/${repo}`;
+ 
+-  /* ---- theme: system by default; explicit choice persisted and applied
+-     via data-theme on <html> (an inline head script applies it pre-paint) ---- */
+-  const THEME_KEY = "st-theme";
+-  const MODES = ["system", "light", "dark"];
+-  const modeLabel = { system: "◐ Auto", light: "☀ Light", dark: "☾ Dark" };
+-  function currentMode() {
+-    let v = null;
+-    try { v = localStorage.getItem(THEME_KEY); } catch (e) { /* private mode */ }
+-    return MODES.includes(v) ? v : "system";
+-  }
+-  function applyMode(mode) {
+-    const root = document.documentElement;
+-    if (mode === "light" || mode === "dark") root.dataset.theme = mode;
+-    else delete root.dataset.theme;
+-  }
+-  function cycleMode() {
+-    const next = MODES[(MODES.indexOf(currentMode()) + 1) % MODES.length];
+-    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+-    applyMode(next);
+-    return next;
+-  }
+-
+-  /* ---- freshness badge: floored whole days since collection;
+-     green ≤ 7, orange > 7, red > 14 (same thresholds as data-lectures) ---- */
+-  function freshness(generatedAt) {
+-    const days = Math.max(0, Math.floor((Date.now() - Date.parse(generatedAt + "T00:00:00Z")) / 86400000));
+-    const cls = days > 14 ? "crit" : days > 7 ? "warn" : "good";
+-    const label = days === 0 ? "collected today" : days === 1 ? "collected 1 day ago" : `collected ${days} days ago`;
+-    const title = "Data age, floored to whole days — green within 7 days, orange past a week, red past two";
+-    return `<span class="freshness ${cls}" title="${title}">${label}</span>`;
+-  }
++  /* Freshness thresholds in whole UTC days: green up to 7, orange up to 14,
++     red beyond. They must equal MANIFEST in collector/collect.py, which the
++     hub at dashboards.quantecon.org reads, so both grade an age alike. */
++  const FRESHNESS = { good_days: 7, warn_days: 14 };
+ 
+   const PAGES = [
+     { id: "overview", href: "index.html", label: "Overview" },
+@@ -45,25 +24,24 @@ const STDash = (() => {
+     { id: "projects", href: "projects.html", label: "Projects" },
+   ];
+ 
+-  function renderChrome(page, DATA) {
+-    const tabs = PAGES.map(p =>
+-      `<a href="${p.href}"${p.id === page ? ' class="active" aria-current="page"' : ""}>${p.label}</a>`).join("");
+-    document.getElementById("chrome").innerHTML = `
+-      <div class="mast">
+-        <div class="grow">
+-          <p class="eyebrow">QuantEcon · Internationalisation program</p>
+-          <h1>Translation progress</h1>
+-          <p class="dateline">${DATA
+-            ? `Data as of <b>${esc(DATA.generated_at)}</b><span class="sep">·</span>${freshness(DATA.generated_at)}` +
+-              `<span class="sep">·</span><a href="data/latest.json">data/latest.json</a>`
+-            : "Loading…"}</p>
+-        </div>
+-        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch colour theme"></button>
+-      </div>
+-      <nav class="tabs" aria-label="Dashboard pages">${tabs}</nav>`;
+-    const btn = document.getElementById("theme-toggle");
+-    btn.textContent = modeLabel[currentMode()];
+-    btn.addEventListener("click", () => { btn.textContent = modeLabel[cycleMode()]; });
++  /* The chrome is drawn once, before the data arrives; the dateline is then
++     filled in, so the family bar is fetched once per page. */
++  function renderChrome(page) {
++    QEKit.renderChrome(document.getElementById("chrome"), {
++      slug: "translations",          // this dashboard's slug in the hub's dashboards.yml
++      eyebrow: "QuantEcon · Internationalisation program",
++      title: "Translation progress",
++      dateline: "Loading…",
++      tabs: PAGES,
++      current: page,
++    });
++  }
++  function renderDateline(DATA) {
++    document.querySelector("#chrome .dateline").innerHTML = QEKit.dateline({
++      generatedAt: DATA.generated_at,
++      thresholds: FRESHNESS,
++      extra: '<a href="data/latest.json">data/latest.json</a>',
++    });
+   }
+ 
+   function footer(DATA, extra) {
+@@ -96,11 +74,11 @@ const STDash = (() => {
+   }
+ 
+   function boot({ page, render, footExtra }) {
+-    renderChrome(page, null);
++    renderChrome(page);
+     fetch("data/latest.json?v=" + Date.now())
+       .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+       .then(DATA => {
+-        renderChrome(page, DATA);
++        renderDateline(DATA);
+         render(DATA);
+         footer(DATA, footExtra ? footExtra(DATA) : "");
+         enableTooltip();
+diff --git a/site/index.html b/site/index.html
+index 25ed316..614c640 100644
+--- a/site/index.html
++++ b/site/index.html
+@@ -6,7 +6,8 @@
+ <title>QuantEcon Translations — program status</title>
+ <meta name="description" content="Translation progress across the QuantEcon lecture series: coverage, freshness and automation for every language edition.">
+ <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>">
+-<script>try{var t=localStorage.getItem("st-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
++<script src="kit/theme-early.js" data-legacy="st-theme"></script>
++<link rel="stylesheet" href="kit/kit.css">
+ <link rel="stylesheet" href="style.css">
+ </head>
+ <body>
+@@ -17,6 +18,7 @@
+ </div>
+ <div id="tip" role="presentation"></div>
+ 
++<script src="kit/kit.js"></script>
+ <script src="app.js"></script>
+ <script>
+ "use strict";
+diff --git a/site/projects.html b/site/projects.html
+index 429ecf6..7f0189f 100644
+--- a/site/projects.html
++++ b/site/projects.html
+@@ -6,7 +6,8 @@
+ <title>Translation projects — QuantEcon Translations</title>
+ <meta name="description" content="Projects running in the QuantEcon translation programme, read live from the QuantEcon project registry: stage, health, progress and links for each.">
+ <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>">
+-<script>try{var t=localStorage.getItem("st-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
++<script src="kit/theme-early.js" data-legacy="st-theme"></script>
++<link rel="stylesheet" href="kit/kit.css">
+ <link rel="stylesheet" href="style.css">
+ </head>
+ <body>
+@@ -17,6 +18,7 @@
+ </div>
+ <div id="tip" role="presentation"></div>
+ 
++<script src="kit/kit.js"></script>
+ <script src="app.js"></script>
+ <script>
+ "use strict";
+diff --git a/site/rollout.html b/site/rollout.html
+index 485e2ec..7d28866 100644
+--- a/site/rollout.html
++++ b/site/rollout.html
+@@ -6,7 +6,8 @@
+ <title>Rollout tracker — QuantEcon Translations</title>
+ <meta name="description" content="Edition-by-edition rollout lifecycle for the QuantEcon translation program: scaffolded, seeded, automated, published, reviewed.">
+ <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>">
+-<script>try{var t=localStorage.getItem("st-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
++<script src="kit/theme-early.js" data-legacy="st-theme"></script>
++<link rel="stylesheet" href="kit/kit.css">
+ <link rel="stylesheet" href="style.css">
+ </head>
+ <body>
+@@ -17,6 +18,7 @@
+ </div>
+ <div id="tip" role="presentation"></div>
+ 
++<script src="kit/kit.js"></script>
+ <script src="app.js"></script>
+ <script>
+ "use strict";
+diff --git a/site/style.css b/site/style.css
+index 8b60f83..03444c1 100644
+--- a/site/style.css
++++ b/site/style.css
+@@ -138,6 +138,28 @@ a { color: var(--accent); text-decoration: none; }
+ a:hover { text-decoration: underline; }
+ :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ 
++/* Where the dashboards kit's base rules (kit/kit.css, loaded before this file)
++   differ from this site's, this block puts this site's back, so adopting the
++   kit changes nothing here but the family bar:
++     - the kit sets tabular figures on the whole page; this site asks for them
++       only in the rules below that need columns of digits to line up;
++     - the kit underlines links in prose; this site, on hover only;
++     - the kit keeps table headings on one line; this site lets them wrap;
++     - the kit gives a badge a border and a muted colour; this site's have
++       neither, and a badge with no state class takes the text colour;
++     - the kit sizes <code> and names its fonts; this site leaves it to the
++       browser;
++     - on a narrow screen the kit wraps the row of tabs; this site keeps one
++       row and wraps the words inside a tab.
++   Delete this block to take the family's look instead. */
++body { font-variant-numeric: normal; }
++.lede a, .h2-sub a, footer a, .notice a, .error-card a { text-decoration: none; }
++.lede a:hover, .h2-sub a:hover, footer a:hover, .notice a:hover, .error-card a:hover { text-decoration: underline; }
++th { white-space: normal; }
++.badge { border: 0; color: inherit; }
++code { font-family: revert; font-size: revert; }
++nav.tabs { flex-wrap: nowrap; }
++
+ /* ---------- masthead + nav ---------- */
+ header { padding: 44px 0 0; border-bottom: 1px solid var(--hairline); margin-bottom: 24px; }
+ .mast { display: flex; align-items: flex-start; gap: 16px; }
+diff --git a/site/sync.html b/site/sync.html
+index 6a7380a..8597272 100644
+--- a/site/sync.html
++++ b/site/sync.html
+@@ -6,7 +6,8 @@
+ <title>Sync detail — QuantEcon Translations</title>
+ <meta name="description" content="Per-lecture translation state for every QuantEcon language edition: current, stale against the English source, or not yet translated.">
+ <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>">
+-<script>try{var t=localStorage.getItem("st-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
++<script src="kit/theme-early.js" data-legacy="st-theme"></script>
++<link rel="stylesheet" href="kit/kit.css">
+ <link rel="stylesheet" href="style.css">
+ </head>
+ <body>
+@@ -17,6 +18,7 @@
+ </div>
+ <div id="tip" role="presentation"></div>
+ 
++<script src="kit/kit.js"></script>
+ <script src="app.js"></script>
+ <script>
+ "use strict";
+-- 
+2.43.0
+
