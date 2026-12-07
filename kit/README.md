@@ -1,6 +1,8 @@
 # The QuantEcon dashboards kit
 
-The look and behaviour every dashboard in the family shares. Kit v1 extracts what the two live dashboards, `status-projects` and `status-translations`, already defined the same way, and adds the family bar that links them to each other and to the hub. What the two style differently (chips, locks, stage ramps, coverage cells, steppers) stays in each site, so adopting the kit changes nothing a reader would notice except the family bar.
+The look and behaviour every dashboard in the family shares. Kit v1 extracts what the two live dashboards, `status-projects` and `status-translations`, already defined the same way, and adds the family bar that links them to each other and to the hub. What the two style differently (chips, locks, stage ramps, coverage cells, steppers) stays in each site.
+
+Where the two sites' base rules differed, the kit took `status-projects`': tabular figures on the whole page, underlined links in prose, table headings kept on one line, a border on badges, a named `<code>` font, and tabs that wrap on a narrow screen. On `status-translations` those rules show. A site that wants to keep its own look overrides them in its own stylesheet, which loads after `kit.css`. The `status-translations` adoption (prepared in #12) does this in one commented block, and with it every page renders as before apart from the family bar.
 
 The hub at `dashboards.quantecon.org` uses the kit itself.
 

@@ -7,7 +7,7 @@ The rules every dashboard in the family follows. They were moved here from the o
 - **The hub** is the reserved singleton `dashboards` (QEP-3). It holds the directory, the shared kit and these conventions, never a dashboard itself.
 - **A dashboard** is its own `dashboard-{domain}` repository, named for the domain it measures, not for the project that created it. A whole-domain token is plural: `dashboard-translations`, `dashboard-projects`.
 - **Shared tooling never takes the `dashboard-` prefix.** A theme, a starter or a build step takes the type of what it is: the kit in this repository, `template-dashboard`, or an action in `QuantEcon/actions`.
-- Until the QEP-3 amendment ([QuantEcon/qeps#59](https://github.com/QuantEcon/qeps/pull/59)) is accepted and each repository is renamed in its own tracker, the family's repositories keep their `status-*` names.
+- QEP-3 v4 ([QuantEcon/qeps#59](https://github.com/QuantEcon/qeps/pull/59)) made `dashboard-*` the type. Until each repository is renamed in its own tracker, the family's repositories keep their `status-*` names.
 
 ## What a dashboard holds
 
