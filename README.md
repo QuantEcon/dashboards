@@ -12,7 +12,8 @@ This repository holds no dashboard itself. Each dashboard is its own `dashboard-
 | `schema/dashboards.schema.json` | The structural rules for `dashboards.yml`. `scripts/build.py` adds the cross-field ones |
 | `scripts/build.py` | Validates `dashboards.yml` and assembles `dist/` (the site, the kit, and a generated `family.json`). `--check` validates only. Needs `pyyaml` and `jsonschema` |
 | `site/` | The directory page: `index.html`, `hub.js` and `hub.css` |
-| `kit/` | The shared kit, v0: tokens, theme switch, freshness badge and lock marker. Kit v1, vendored into every dashboard at a pinned tag, is [#4](https://github.com/QuantEcon/dashboard/issues/4) |
+| `kit/` | The shared kit, v1: tokens, masthead and tabs, the family bar, theme switch, freshness badge and dateline, tiles, tables and notices, the manifest schema and the CSP baseline. Dashboards vendor it at a pinned tag. [`kit/README.md`](kit/README.md) explains how, and `kit/demo.html` shows every component |
+| `tests/test_kit.mjs` | The kit's tests, run with Node and no dependencies |
 | `docs/conventions.md` | The rules every dashboard follows: names, data, visibility and freshness |
 | `docs/reviews/` | The review the plan came from |
 | `.github/workflows/publish.yml` | Validates every pull request that touches the hub; deploys to GitHub Pages on a push to `main` |
@@ -25,6 +26,10 @@ pip install pyyaml jsonschema
 
 ```bash
 python3 scripts/build.py
+```
+
+```bash
+node tests/test_kit.mjs
 ```
 
 ```bash

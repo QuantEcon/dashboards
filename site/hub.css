@@ -1,4 +1,17 @@
-/* The directory page's own layout. Shared tokens and chrome are in kit/kit.css. */
+/* The directory page's own layout. Shared tokens and chrome are in kit/kit.css;
+   the hub's chips and lock are its own, since the dashboards style theirs
+   differently and the kit leaves them to each site. */
+
+header { padding-bottom: 20px; }   /* the hub has no tabs under its masthead */
+
+.chip {
+  display: inline-block; padding: 1px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 550; white-space: nowrap;
+  background: var(--group-wash); color: var(--ink-2);
+}
+.chip.public { background: var(--accent-wash); color: var(--accent); }
+.chip.team { background: var(--warn-wash); color: var(--warn-text); }
+.lock::before { content: "🔒\FE0E"; margin-right: 4px; font-size: 0.9em; }
 
 h2 { font-size: 17px; font-weight: 650; margin: 0 0 12px; }
 section + section { margin-top: 40px; }
@@ -32,4 +45,3 @@ section + section { margin-top: 40px; }
 .about li + li { margin-top: 8px; }
 .about a { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
 
-.error-card { background: var(--crit-wash); color: var(--crit-text); border-radius: 8px; padding: 12px 14px; }

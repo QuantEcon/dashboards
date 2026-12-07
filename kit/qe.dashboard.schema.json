@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dashboards.quantecon.org/kit/qe.dashboard.schema.json",
+  "title": "qe.dashboard.json — a dashboard's manifest",
+  "description": "Written by each dashboard's collector on every run, at its site root beside its data. The hub reads a public dashboard's manifest to show its freshness without copying any of its numbers; the kit's dateline reads the same thresholds. A team dashboard publishes one too, but the hub never fetches it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "slug", "title", "repo", "visibility", "generated_at", "freshness"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "The dashboard's slug in the hub's dashboards.yml."
+    },
+    "title": { "type": "string", "minLength": 3, "maxLength": 60 },
+    "repo": { "type": "string", "pattern": "^QuantEcon/[A-Za-z0-9._-]+$" },
+    "visibility": {
+      "enum": ["public", "team"],
+      "description": "The repository's own declaration of who may see the site."
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "When the collection ran, as an RFC 3339 UTC timestamp."
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["good_days", "warn_days"],
+      "description": "Badge thresholds in whole UTC days, set by the collection cadence: green up to good_days, orange up to warn_days, red beyond.",
+      "properties": {
+        "good_days": { "type": "integer", "minimum": 0 },
+        "warn_days": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

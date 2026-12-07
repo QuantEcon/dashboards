@@ -1,18 +1,23 @@
-/* QuantEcon dashboards kit — v0.
+/* QuantEcon dashboards kit — v1.0.0
  *
- * The shared substrate for every dashboard in the family: tokens (light and
- * dark), base typography, the masthead, the three-state theme switch, the
- * freshness badge and the lock marker. v0 is a straight copy of the tokens and
- * chrome of QuantEcon/status-projects' site, which carries the newer
- * accessibility pass; kit v1 (QuantEcon/dashboard#4) extracts the rest and is
- * vendored into each dashboard at a pinned tag. Domain styles (stage ramps,
- * health dots, coverage cells) stay in the dashboard that owns them.
+ * The look every dashboard in the family shares. It holds the classes both live
+ * dashboards (status-projects and status-translations) already defined the same
+ * way, taken from status-projects, which carries the newer accessibility pass:
+ *   tokens (light, dark, print) · base type · skip link · visually-hidden ·
+ *   masthead (header, .mast, .eyebrow, h1, .lede, .dateline) · nav.tabs ·
+ *   .theme-toggle · .freshness · .badge · .tiles/.tile · .meter ·
+ *   .table-scroll/table/th/td/tr.group · .error-card · .notice · footer ·
+ *   and one new piece, the family bar (.qe-family).
  *
- * Theme: system preference by default; an explicit choice is stored under the
- * family's one key, `qe-dashboard-theme`, and applied as data-theme on <html>
- * by an inline head script before first paint.
+ * What the sites style differently (.chip, .lock, stage ramps, coverage cells,
+ * steppers) stays in each site's own stylesheet, so adopting the kit restyles
+ * nothing a reader would notice. A dashboard loads this file first and its own
+ * stylesheet after it.
+ *
+ * Vendored into each dashboard at a pinned tag (kit-vX.Y.Z); see kit/README.md.
  */
 
+/* ---------- tokens ---------- */
 :root {
   color-scheme: light;
   --plane: #f9f9f7;
@@ -23,6 +28,7 @@
   --hairline: #e1e0d9;
   --border: rgba(11, 11, 11, 0.10);
   --accent: #256ec8;
+  --accent-track: #cde2fb;
   --accent-wash: rgba(42, 120, 214, 0.08);
   --good: #0ca30c;
   --good-text: #006300;
@@ -34,7 +40,10 @@
   --crit: #d03b3b;
   --crit-text: #a02525;
   --crit-wash: rgba(208, 59, 59, 0.10);
+  --empty-cell: #e7e6df;
   --group-wash: #f3f2ee;
+  --tooltip-bg: #0b0b0b;
+  --tooltip-ink: #fcfcfb;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -47,6 +56,7 @@
     --hairline: #2c2c2a;
     --border: rgba(255, 255, 255, 0.10);
     --accent: #3987e5;
+    --accent-track: #17324f;
     --accent-wash: rgba(57, 135, 229, 0.14);
     --good-text: #2fc42f;
     --good-wash: rgba(12, 163, 12, 0.16);
@@ -54,7 +64,10 @@
     --warn-text: #fab219;
     --crit-text: #e66767;
     --crit-wash: rgba(208, 59, 59, 0.16);
+    --empty-cell: #30302d;
     --group-wash: #211f1e;
+    --tooltip-bg: #fcfcfb;
+    --tooltip-ink: #0b0b0b;
   }
 }
 :root[data-theme="dark"] {
@@ -67,6 +80,7 @@
   --hairline: #2c2c2a;
   --border: rgba(255, 255, 255, 0.10);
   --accent: #3987e5;
+  --accent-track: #17324f;
   --accent-wash: rgba(57, 135, 229, 0.14);
   --good-text: #2fc42f;
   --good-wash: rgba(12, 163, 12, 0.16);
@@ -74,9 +88,13 @@
   --warn-text: #fab219;
   --crit-text: #e66767;
   --crit-wash: rgba(208, 59, 59, 0.16);
+  --empty-cell: #30302d;
   --group-wash: #211f1e;
+  --tooltip-bg: #fcfcfb;
+  --tooltip-ink: #0b0b0b;
 }
 
+/* ---------- base ---------- */
 * { box-sizing: border-box; }
 body {
   margin: 0;
@@ -93,11 +111,13 @@ body {
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 /* Links inside prose are underlined: accent against muted text cannot be told
-   apart by colour alone. Links that are their own affordance (cards) keep the
-   underline for hover only. */
-.lede a, footer a, .note a { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+   apart by colour alone. Links that are their own affordance (tabs, tiles,
+   cards) keep the underline for hover only. */
+.lede a, .h2-sub a, footer a, .notice a, .error-card a {
+  text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px;
+}
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-h1, h2, h3 { text-wrap: balance; }
+h1, h2, h3, h4 { text-wrap: balance; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
 
 .skip {
@@ -106,13 +126,35 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
   border-radius: 0 0 6px 0; padding: 8px 14px; font-weight: 600;
 }
 .skip:focus { left: 0; }
+/* clip-path as well as clip, and left:0, so the element never sits past the
+   right edge of a narrow viewport and widens the page it is hidden on. */
 .visually-hidden {
   position: absolute; left: 0; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
 }
 
-/* ---------- masthead ---------- */
-header { padding: 44px 0 20px; border-bottom: 1px solid var(--hairline); margin-bottom: 28px; }
+/* ---------- family bar ----------
+   The thin bar above the masthead that ties a dashboard to the rest of the
+   family: a link home to the hub, then one link per live dashboard, the
+   current one marked. Rendered by QEKit.renderChrome from the hub's
+   family.json; if that cannot be fetched, only the link home is shown. */
+.qe-family {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+  padding: 10px 0; border-bottom: 1px solid var(--hairline);
+  font-size: 12px; color: var(--ink-3);
+}
+.qe-family a { color: var(--ink-2); white-space: nowrap; }
+.qe-family a:hover { color: var(--ink); }
+.qe-family .qe-home { font-weight: 650; color: var(--ink); letter-spacing: 0.01em; }
+.qe-family .qe-home::after { content: "·"; color: var(--ink-3); margin-left: 14px; font-weight: 400; }
+.qe-family a[aria-current="page"] { color: var(--ink); font-weight: 650; }
+.qe-family .qe-team { color: var(--ink-3); font-size: 11px; margin-left: 3px; }
+
+/* ---------- masthead + nav ----------
+   As both sites draw it. The family bar sits just before <header>, so a page
+   that has no bar keeps its masthead exactly as it was. */
+header { padding: 44px 0 0; border-bottom: 1px solid var(--hairline); margin-bottom: 24px; }
+.qe-family + header { padding-top: 28px; }
 .mast { display: flex; align-items: flex-start; gap: 16px; }
 .mast .grow { flex: 1; min-width: 0; }
 .eyebrow {
@@ -120,26 +162,136 @@ header { padding: 44px 0 20px; border-bottom: 1px solid var(--hairline); margin-
   color: var(--accent); margin: 0 0 8px;
 }
 h1 { font-size: 28px; font-weight: 650; letter-spacing: -0.01em; margin: 0 0 6px; }
-.lede { color: var(--ink-2); font-size: 14px; margin: 0; max-width: 68ch; }
+.lede { color: var(--ink-2); font-size: 14px; margin: 0 0 6px; max-width: 68ch; }
+.dateline { color: var(--ink-2); font-size: 13px; margin: 0; }
+.dateline .sep { color: var(--ink-3); margin: 0 6px; }
 
 .theme-toggle {
-  flex: none; font: inherit; font-size: 12.5px; color: var(--ink-2);
-  background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
-  padding: 4px 12px; cursor: pointer;
+  flex: none; margin-top: 2px; padding: 5px 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink-2);
+  font: 600 12px system-ui, sans-serif; cursor: pointer; white-space: nowrap;
 }
 .theme-toggle:hover { color: var(--ink); border-color: var(--ink-3); }
 
+nav.tabs { display: flex; gap: 2px; margin-top: 18px; flex-wrap: wrap; }
+nav.tabs a {
+  padding: 7px 14px 8px; font-size: 13px; font-weight: 600; color: var(--ink-2);
+  border: 1px solid transparent; border-bottom: none; border-radius: 6px 6px 0 0;
+}
+nav.tabs a:hover { color: var(--ink); text-decoration: none; }
+nav.tabs a.active {
+  color: var(--ink); background: var(--surface); border-color: var(--hairline);
+  position: relative; top: 1px;
+}
+/* A recessive group at the right-hand end, for pages that describe how the
+   dashboard is built rather than what it reports. Selectors stay at least as
+   specific as `nav.tabs a`, or the recessive treatment silently does nothing. */
+nav.tabs .tabs-secondary {
+  margin-left: auto; display: flex; align-items: center; gap: 8px;
+  padding-left: 14px; border-left: 1px solid var(--hairline); align-self: center;
+}
+nav.tabs .tabs-secondary .secondary-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-3); border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px;
+}
+nav.tabs .tabs-secondary a { color: var(--ink-3); font-weight: 500; font-size: 12px; padding: 5px 10px 6px; }
+nav.tabs .tabs-secondary a:hover { color: var(--ink); }
+nav.tabs .tabs-secondary a.active { color: var(--ink-2); background: var(--group-wash); border-color: var(--border); }
+
+/* ---------- section headings ---------- */
+h2 { font-size: 16px; font-weight: 650; margin: 40px 0 2px; letter-spacing: -0.005em; }
+section:first-child h2 { margin-top: 8px; }
+.h2-sub { color: var(--ink-2); font-size: 13px; margin: 0 0 12px; }
+
 /* ---------- badges ---------- */
-.freshness, .chip {
+.freshness {
   display: inline-block; padding: 1px 9px; border-radius: 999px;
-  font-size: 12px; font-weight: 550; white-space: nowrap;
+  font-size: 12px; font-weight: 600; vertical-align: 1px; cursor: default; white-space: nowrap;
 }
 .freshness.good { background: var(--good-wash); color: var(--good-text); }
 .freshness.warn { background: var(--warn-wash); color: var(--warn-text); }
 .freshness.crit { background: var(--crit-wash); color: var(--crit-text); }
-.chip { background: var(--group-wash); color: var(--ink-2); }
-.chip.public { background: var(--accent-wash); color: var(--accent); }
-.chip.team { background: var(--warn-wash); color: var(--warn-text); }
-.lock::before { content: "🔒\FE0E"; margin-right: 4px; font-size: 0.9em; }
+.badge {
+  display: inline-block; padding: 1px 8px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 600; border: 1px solid var(--border); color: var(--ink-2);
+}
+.badge.warn { background: var(--warn-wash); color: var(--warn-text); border-color: transparent; }
+.badge.crit { background: var(--crit-wash); color: var(--crit-text); border-color: transparent; }
+.badge.good { background: var(--good-wash); color: var(--good-text); border-color: transparent; }
 
-footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--hairline); color: var(--ink-3); font-size: 12.5px; }
+/* ---------- notices ---------- */
+.error-card {
+  background: var(--crit-wash); border: 1px solid var(--border); border-radius: 6px;
+  padding: 16px 18px; margin-top: 24px; color: var(--ink); font-size: 14px;
+}
+.error-card b { display: block; margin-bottom: 4px; }
+/* A degraded collection must be visible, never silent. */
+.notice {
+  border: 1px solid var(--border); border-left: 3px solid var(--warn);
+  background: var(--warn-wash); border-radius: 6px; padding: 11px 14px;
+  margin-top: 20px; font-size: 13px; color: var(--ink);
+}
+.notice.crit { border-left-color: var(--crit); background: var(--crit-wash); }
+.notice b { font-weight: 650; }
+
+/* ---------- stat tiles + meter ---------- */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 12px; margin-top: 20px; }
+.tile {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  padding: 14px 16px 13px; display: flex; flex-direction: column; gap: 2px;
+  color: inherit; text-align: left;
+}
+a.tile:hover { border-color: var(--accent); text-decoration: none; }
+.tile .label { font-size: 12px; color: var(--ink-2); }
+.tile .value { font-size: 27px; font-weight: 650; line-height: 1.15; }
+.tile .value small { font-size: 15px; font-weight: 500; color: var(--ink-3); }
+.tile .note { font-size: 12px; color: var(--ink-3); }
+.tile .note b { color: var(--ink-2); font-weight: 600; }
+.meter { margin-top: 8px; height: 8px; border-radius: 4px; background: var(--accent-track); overflow: hidden; }
+.meter > i { display: block; height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+
+/* ---------- tables ---------- */
+.table-scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; }
+th {
+  text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink-3); padding: 12px 10px 9px; border-bottom: 1px solid var(--hairline); white-space: nowrap;
+}
+td { padding: 10px; border-bottom: 1px solid var(--hairline); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tr.group td { background: var(--group-wash); padding: 9px 10px; border-top: 1px solid var(--hairline); }
+tr.group .group-line { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
+tr.group .meta { color: var(--ink-2); font-size: 12.5px; }
+
+/* ---------- footer ---------- */
+footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--hairline); color: var(--ink-3); font-size: 12.5px; }
+footer p { margin: 0 0 8px; max-width: 90ch; }
+footer b { color: var(--ink-2); font-weight: 600; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .meter > i { transition: width 0.5s ease-out; }
+  .tile { transition: border-color 0.12s, background-color 0.12s; }
+}
+
+/* ---------- print ----------
+   Dashboards get taken into meetings. The palette is forced back to light
+   tokens, or a reader who chose dark prints white text on white paper. */
+@media print {
+  :root, :root[data-theme="dark"], :root[data-theme="light"] {
+    color-scheme: light;
+    --plane: #ffffff; --surface: #ffffff; --ink: #000000; --ink-2: #333333; --ink-3: #595959;
+    --hairline: #cccccc; --border: rgba(0, 0, 0, 0.28);
+    --accent: #12467f; --accent-track: #dddddd; --accent-wash: transparent;
+    --good: #006300; --good-text: #006300; --good-wash: transparent;
+    --warn: #7a5200; --warn-mark: #7a5200; --warn-text: #7a5200; --warn-wash: transparent;
+    --crit: #a02525; --crit-text: #a02525; --crit-wash: transparent;
+    --empty-cell: #eeeeee; --group-wash: #f0f0f0;
+  }
+  body { padding: 0; background: #fff; }
+  .theme-toggle, nav.tabs, .qe-family, .skip { display: none; }
+  .table-scroll { overflow: visible; border: none; }
+  thead { display: table-header-group; }
+  .tile, tr { break-inside: avoid; }
+  .meter, .meter > i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 10px; color: var(--ink-3); word-break: break-all; }
+}
