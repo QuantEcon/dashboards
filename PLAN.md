@@ -121,11 +121,11 @@ Phases 1, 2 and 4 can run at the same time. Phase 3 needs the hub (phase 2), and
 
 **Done when** the tracker, the registry and the affected issues all say what this file says.
 
-### Phase 1: QEP-3 v2
+### Phase 1: QEP-3 v3
 
-The amendment gates the renames only. Nothing else waits on it.
+The amendment gates the renames only. Nothing else waits on it. It was planned as v2. It became v3 because QEP-3 v2, on benchmark `.results` companions, merged on its own in the meantime. It is open as a draft, [QuantEcon/qeps#59](https://github.com/QuantEcon/qeps/pull/59) (2026-12-07).
 
-- [ ] 1.1 Open a PR on `QuantEcon/qeps` against `qep-0003-repository-naming-and-types.md`, with the subject `QEP-3 v2: dashboard- type and dashboards singleton`. It makes these changes:
+- [x] 1.1 Open a PR on `QuantEcon/qeps` against `qep-0003-repository-naming-and-types.md`, with the subject `QEP-3 v3: dashboard- type and dashboards singleton`. It makes these changes:
   - **Type registry:** replace the `status-{domain}` row with `dashboard-{domain}`. Meaning: "machine-updated dashboard of facts about a domain: collector + versioned data + static site; the repository declares whether the site is public or for the team". Visibility: public or team. Lifecycle: domain-scoped, outliving any project.
   - **Operations introduction and boundary rules:** `status-*` measures → `dashboard-*` measures, in the numbers-versus-narrative rule and the machines-versus-rubric rule. The promise is unchanged: re-run the collector and get the same number, and adjudicated numbers stay in `compliance-*`.
   - **Examples:** `status-translations` → `dashboard-translations` in grammar rules 2 and 5.
@@ -136,7 +136,7 @@ The amendment gates the renames only. Nothing else waits on it.
 - [ ] 1.2 Acceptance under QEP-1: no objection outstanding, and an approving review from a Core Maintainer other than the author (for example @jstac). Squash-merge.
 - [ ] 1.3 The manual's repository-conventions page follows, as QEP-3 says it will.
 
-**Done when** QEP-3 v2 is merged.
+**Done when** QEP-3 v3 is merged.
 
 ### Phase 2: the hub on GitHub Pages
 
@@ -153,7 +153,7 @@ The amendment gates the renames only. Nothing else waits on it.
   2. In the organisation settings, verify `quantecon.org` for GitHub Pages (a TXT record in Route53), which prevents a subdomain takeover.
   3. In Route53, add the CNAME `dashboards.quantecon.org` → `quantecon.github.io`.
   4. In Settings → Pages, set the custom domain (an Actions deploy ignores a `CNAME` file) and enforce HTTPS.
-- [ ] 2.6 Rename the repository to `QuantEcon/dashboards` once QEP-3 v2 merges. GitHub redirects the old name, and the custom domain means the site's URL does not change.
+- [ ] 2.6 Rename the repository to `QuantEcon/dashboards` once QEP-3 v3 merges. GitHub redirects the old name, and the custom domain means the site's URL does not change.
 - [ ] 2.7 Turn the manual's [Dashboards page](https://manual.quantecon.org/stats/dashboards.html) into a pointer to `dashboards.quantecon.org`, and move its Conventions section to `docs/conventions.md` here.
 
 **Done when** `dashboards.quantecon.org` serves the directory over HTTPS, it lists every dashboard with team-only ones labelled, and the manual points at it.
@@ -197,7 +197,7 @@ This phase is inside `status-projects#23`, whose order is unchanged. It adds R9 
 - [ ] 5.1 **owner:** Create the Worker `dashboard-translations` (public, no Access application), with a token scoped to it as the repository secrets in `status-translations`.
 - [ ] 5.2 Replace the Pages deploy in `publish.yml`, `collect.yml` and `textstrata.yml` with `assemble-dashboard` → `deploy-cloudflare` (`visibility: public`). Tag the last Pages commit. Update the hub entry, the registry's `translation` programme `status_page` and the eight project rows that link it, the README, and the manual.
 - [ ] 5.3 Optionally, for a deprecation window, keep Pages serving redirect stubs: `index.html`, `rollout.html`, `sync.html` and `projects.html`, each refreshing to the matching Worker page. GitHub Pages cannot redirect on its own, and the stubs stop working at the rename in 5.4.
-- [ ] 5.4 After QEP-3 v2, rename each repository, each proposed in its own repository's tracker as QEP-3 requires:
+- [ ] 5.4 After QEP-3 v3, rename each repository, each proposed in its own repository's tracker as QEP-3 requires:
   - **`status-translations` → `dashboard-translations`.** Check its workflows, README and the hub entry.
   - **`status-projects` → `dashboard-projects`.** Update `.claude/skills/update-dashboard/SKILL.md`, the README, `site/flow.svg`'s label, and the 25 `QuantEcon/status-projects` references in `projects.yml`. **Verify first** whether `collector/github.py`'s GraphQL batcher resolves a renamed repository's old name. If it does not, rewrite the references in the same PR, or every tracker in this repository reads as unreadable on the next run. Also confirm that the org App secrets' selected-repository list follows the rename.
   - **`status-lectures` → `dashboard-lectures`** when its build is picked up. QEP-3 renames ride on active maintenance.
@@ -221,7 +221,7 @@ This phase is inside `status-projects#23`, whose order is unchanged. It adds R9 
 | Make `QuantEcon/dashboard` public | 2.5 | GitHub repository settings |
 | Verify `quantecon.org` for Pages; set the Pages custom domain and enforce HTTPS | 2.5 | GitHub organisation and repository settings, plus a TXT record in Route53 |
 | CNAME `dashboards.quantecon.org` → `quantecon.github.io` | 2.5 | Route53 |
-| Approving review of QEP-3 v2 (a Core Maintainer other than the author) | 1.2 | `QuantEcon/qeps` |
+| Approving review of QEP-3 v3 (a Core Maintainer other than the author) | 1.2 | `QuantEcon/qeps` |
 | Worker `dashboard-projects`: placeholder, Access, scoped token, repository secrets | 4.1 | Cloudflare, `status-projects` secrets |
 | Refusal message | 4.2 | Cloudflare Zero Trust (`infrastructure#18`) |
 | Delete `status-projects-members`, its Access application and its token | 4.6 | Cloudflare |
