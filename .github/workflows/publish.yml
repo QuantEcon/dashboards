@@ -1,0 +1,53 @@
+# Build the hub from dashboards.yml and publish it to GitHub Pages at
+# dashboards.quantecon.org (PLAN.md, phase 2).
+#
+# Every pull request that touches the hub validates dashboards.yml and assembles
+# the site, so a broken entry is caught before merge. Only a push to main (or a
+# manual run) deploys. Before the first deploy, an owner sets Settings → Pages →
+# Source to "GitHub Actions", and later the custom domain (see README).
+name: publish
+
+on:
+  push:
+    branches: [main]
+    paths: [dashboards.yml, schema/**, scripts/**, site/**, kit/**, .github/workflows/publish.yml]
+  pull_request:
+    paths: [dashboards.yml, schema/**, scripts/**, site/**, kit/**, .github/workflows/publish.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pyyaml jsonschema
+      - name: Validate dashboards.yml and assemble the site
+        run: python3 scripts/build.py
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

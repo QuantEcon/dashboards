@@ -103,7 +103,7 @@ Phases 1, 2 and 4 can run at the same time. Phase 3 needs the hub (phase 2), and
 
 ### Phase 0: record the rulings
 
-- [ ] 0.1 This PLAN and the review, on this repository's working branch, then merged (the pull request that carries this line).
+- [x] 0.1 This PLAN and the review, on this repository's working branch, then merged (done 2026-12-07 as #7).
 - [x] 0.2 Rewrite `QuantEcon/dashboard#1` as this project's tracker (done 2026-11-30: typed `Project`, stamped, with #2–#6 as sub-issues and four blocked-by edges):
   - goal, plan table and gates from this file;
   - a `## Where we stand (verified 2026-MM-DD)` stamp;
@@ -140,21 +140,21 @@ The amendment gates the renames only. Nothing else waits on it. It was planned a
 
 ### Phase 2: the hub on GitHub Pages
 
-- [ ] 2.1 Clean the repository. Remove `projects/internationalization/`: it is superseded by `status-translations`, and git history keeps it. Rewrite the README and the repository description, which still reads "Curated status dashboards…", around R3. Then check the repository's single earlier commit for anything private.
-- [ ] 2.2 `dashboards.yml` and its schema, with today's entries at today's addresses: `status-translations` (Pages, public), `status-projects` (Pages, public until phase 4), `data-lectures` (adjacent), and `status-lectures` (not yet live, listed as planned).
-- [ ] 2.3 The directory page, `site/index.html`. It is static and rendered client-side from `family.json`, styled with the kit (phase 3's v0 to start: a straight copy of `status-projects`' tokens). It shows:
+- [x] 2.1 Clean the repository. Remove `projects/internationalization/`: it is superseded by `status-translations`, and git history keeps it. Rewrite the README and the repository description, which still reads "Curated status dashboards…", around R3. Then check the repository's single earlier commit for anything private.
+- [x] 2.2 `dashboards.yml` and its schema, with today's entries at today's addresses: `status-translations` (Pages, public), `status-projects` (Pages, public until phase 4), `data-lectures` (adjacent), and `status-lectures` (not yet live, listed as planned).
+- [x] 2.3 The directory page, `site/index.html`. It is static and rendered client-side from `family.json`, styled with the kit (phase 3's v0 to start: a straight copy of `status-projects`' tokens). It shows:
   - one card per dashboard;
   - a lock and the R8 line for team dashboards;
   - live freshness for public dashboards that publish a manifest;
   - an "about" block with the family's conventions.
-- [ ] 2.4 `publish.yml`: validate `dashboards.yml`, generate `family.json`, and deploy with `actions/deploy-pages`.
+- [x] 2.4 `publish.yml`: validate `dashboards.yml`, generate `family.json`, and deploy with `actions/deploy-pages`.
 - [ ] 2.5 **owner:**
   1. Make the repository public.
   2. In the organisation settings, verify `quantecon.org` for GitHub Pages (a TXT record in Route53), which prevents a subdomain takeover.
   3. In Route53, add the CNAME `dashboards.quantecon.org` → `quantecon.github.io`.
   4. In Settings → Pages, set the custom domain (an Actions deploy ignores a `CNAME` file) and enforce HTTPS.
 - [ ] 2.6 Rename the repository to `QuantEcon/dashboards` once QEP-3 v3 merges. GitHub redirects the old name, and the custom domain means the site's URL does not change.
-- [ ] 2.7 Turn the manual's [Dashboards page](https://manual.quantecon.org/stats/dashboards.html) into a pointer to `dashboards.quantecon.org`, and move its Conventions section to `docs/conventions.md` here.
+- [ ] 2.7 Turn the manual's [Dashboards page](https://manual.quantecon.org/stats/dashboards.html) into a pointer to `dashboards.quantecon.org`, and move its Conventions section to `docs/conventions.md` here. (The conventions are moved; the manual's pointer is still to do, in QuantEcon.manual.)
 
 **Done when** `dashboards.quantecon.org` serves the directory over HTTPS, it lists every dashboard with team-only ones labelled, and the manual points at it.
 

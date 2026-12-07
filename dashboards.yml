@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=schema/dashboards.schema.json
+#
+# The directory of every QuantEcon dashboard: the one hand-kept list, rendered at
+# https://dashboards.quantecon.org. scripts/build.py validates it against
+# schema/dashboards.schema.json plus the cross-field rules below, and publishes it
+# as family.json for the page (and, later, the shared kit's family header).
+#
+# Rules (PLAN.md, *Contracts*; checked by scripts/build.py):
+#   - `slug` is the dashboard's anchor on the hub (dashboards.quantecon.org/#<slug>),
+#     which other repositories link to, so it is stable; renaming one breaks links
+#   - `summary` is one public sentence, even for a team-only dashboard: this file
+#     and the page it builds are public (ruling R4)
+#   - `visibility` is the dashboard's own declaration (R5): `public`, or `team` for
+#     a site behind Cloudflare Access on the GitHub team `dashboards`
+#   - `family: true` marks a repository of the dashboard family (`dashboard-*`, or
+#     `status-*` until each is renamed under QEP-3); adjacent dashboards that live
+#     inside another kind of repository are listed with `family: false`
+#   - `url: null` means the dashboard is not live yet
+#   - `manifest` is the URL of the dashboard's qe.dashboard.json, which the hub reads
+#     for freshness; public dashboards only, since the hub never fetches anything
+#     from a team dashboard (PLAN.md, *Architecture*)
+
+version: 1
+
+dashboards:
+  - slug: projects
+    title: Projects portfolio
+    summary: What projects QuantEcon has across every programme and how each is going, from a reviewed registry graded against what is observed on each project's tracker.
+    repo: QuantEcon/status-projects
+    url: https://quantecon.github.io/status-projects/
+    visibility: public   # team from the cut-over to dashboard-projects.quantecon.workers.dev (QuantEcon/status-projects#209)
+    family: true
+    owner: mmcky
+    programme: reporting
+    cadence: Twice daily, and on every registry change
+    manifest: null
+
+  - slug: translations
+    title: Translation progress
+    summary: Coverage, per-lecture freshness, automation and review state for every language edition of the lecture series.
+    repo: QuantEcon/status-translations
+    url: https://quantecon.github.io/status-translations/
+    visibility: public
+    family: true
+    owner: mmcky
+    programme: translation
+    cadence: Nightly
+    manifest: null
+
+  - slug: lectures
+    title: Lecture build environments
+    summary: The environment and build configuration of each lecture series, reported by each series' own build.
+    repo: QuantEcon/status-lectures
+    url: null
+    visibility: public
+    family: true
+    owner: mmcky
+    programme: reporting
+    cadence: On each lecture site's publish
+    manifest: null
+
+  - slug: data-lectures
+    title: Data audit and migration
+    summary: Where the Python lecture family's datasets are hosted, and the migration of static data into one canonical data repository.
+    repo: QuantEcon/data-lectures
+    url: https://quantecon.github.io/data-lectures/
+    visibility: public
+    family: false
+    owner: mmcky
+    programme: infrastructure
+    cadence: On every change, and weekly
+    manifest: null

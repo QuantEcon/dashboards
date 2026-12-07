@@ -1,0 +1,35 @@
+/* The directory page's own layout. Shared tokens and chrome are in kit/kit.css. */
+
+h2 { font-size: 17px; font-weight: 650; margin: 0 0 12px; }
+section + section { margin-top: 40px; }
+.note { color: var(--ink-3); margin: 0 0 14px; max-width: 68ch; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 10px;
+  scroll-margin-top: 16px;
+}
+.card:target, .card.is-target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.card h3 { font-size: 16px; font-weight: 650; margin: 0; }
+.card h3 a { color: var(--ink); }
+.card h3 a:hover { color: var(--accent); }
+.card h3 .arrow { color: var(--accent); margin-left: 4px; }
+.card p { margin: 0; color: var(--ink-2); }
+.card .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 12.5px; color: var(--ink-3); }
+.card .team-note { font-size: 12.5px; color: var(--ink-3); border-top: 1px dashed var(--hairline); padding-top: 8px; }
+.card.planned { background: transparent; border-style: dashed; }
+.card.planned h3 { color: var(--ink-2); }
+
+.about ul { margin: 0; padding-left: 18px; max-width: 76ch; color: var(--ink-2); }
+.about li + li { margin-top: 8px; }
+.about a { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+
+.error-card { background: var(--crit-wash); color: var(--crit-text); border-radius: 8px; padding: 12px 14px; }
