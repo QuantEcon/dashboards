@@ -10,7 +10,7 @@ It runs Node's standard library only, with nothing to install.
 
 ## What it does
 
-1. **Validates the manifest first.** The dashboard's `qe.dashboard.json` is checked against [`kit/qe.dashboard.schema.json`](../kit/qe.dashboard.schema.json), plus one rule the schema cannot state: `warn_days` may not be less than `good_days`. It reports every problem at once, as one error annotation each, and writes nothing.
+1. **Validates the manifest first.** The dashboard's `qe.dashboard.json` is checked against [`kit/qe.dashboard.schema.json`](../kit/qe.dashboard.schema.json), plus two rules the schema cannot state: `generated_at` must be a time that exists (the schema's pattern accepts `2026-02-30T01:30:12Z`), and `warn_days` may not be less than `good_days`. It reports every problem at once, as one error annotation each, and writes nothing.
 2. **Copies the site, then the data.** `site-dir` is copied as it is, and `data-dir` keeps its own name, so `data/` becomes `dist/data/`. `out-dir` is deleted and rebuilt on every run.
 3. **Vendors the kit** (`kit.css`, `kit.js`, `theme-early.js`) into `dist/kit/` from this action's own checkout. A hub deploy can therefore never restyle a dashboard: it changes only when the dashboard moves its pinned tag.
 4. **Publishes the manifest at the site root** as `dist/qe.dashboard.json`, where the hub reads a public dashboard's freshness.

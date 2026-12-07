@@ -95,6 +95,17 @@ test("an invalid manifest names every problem and writes nothing", () => {
     /\/generated_at: does not match/, /unexpected "extra"/);
   assert.ok(!existsSync(join(ws, "dist")));
 });
+test("a generated_at that is timestamp-shaped but not a real time is refused", () => {
+  /* The schema's pattern passes all four; the calendar does not. */
+  for (const t of ["2026-02-30T01:30:12Z", "2026-13-01T00:00:00Z", "2026-12-07T24:00:00Z", "2026-12-07T23:59:60Z"]) {
+    const ws = workspace((m) => ({ ...m, generated_at: t }));
+    throwsAll(() => assemble({ cwd: ws }), new RegExp(`/generated_at: ${t} is not a real time`));
+    assert.ok(!existsSync(join(ws, "dist")), t);
+  }
+  for (const t of ["2028-02-29T23:59:59Z", "2026-12-07T01:30:12.250Z"]) {
+    assert.deepEqual(validateManifest({ ...GOOD, generated_at: t }), [], t);
+  }
+});
 test("warn_days below good_days is refused", () => {
   const ws = workspace((m) => ({ ...m, freshness: { good_days: 7, warn_days: 3 } }));
   throwsAll(() => assemble({ cwd: ws }), /warn_days is less than good_days/);

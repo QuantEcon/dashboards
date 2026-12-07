@@ -32,7 +32,8 @@ export class AssembleError extends Error {}
    The manifest schema uses only the keywords below. Any other keyword is an
    error rather than a rule silently skipped, so the schema cannot grow a
    constraint this validator would not enforce. `format` is an annotation here:
-   the schema's `pattern` carries the date-time rule. */
+   the schema's `pattern` carries the date-time shape, and validateManifest
+   checks that the time exists. */
 const KEYWORDS = new Set([
   "$schema", "$id", "title", "description", "format",
   "type", "const", "enum", "pattern", "minLength", "maxLength", "minimum",
@@ -75,12 +76,29 @@ export function validate(schema, value, path = "") {
   return errors;
 }
 
-/* The schema's rules, plus the one it cannot state: the warning threshold
-   comes after the good one. */
+/* generated_at names a time that exists. The schema's pattern fixes only the
+   shape, and Date.parse rolls 2026-02-30 over to 2 March, so the fields are
+   rebuilt in UTC and must come back unchanged. That refuses a day, month, hour,
+   minute or second out of range (24:00:00 and 23:59:60 included). */
+export function isRealTime(t) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/.exec(t);
+  if (!m) return false;
+  const [y, mo, d, h, mi, s] = m.slice(1).map(Number);
+  const dt = new Date(0);
+  dt.setUTCFullYear(y, mo - 1, d);
+  dt.setUTCHours(h, mi, s, 0);
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d
+    && dt.getUTCHours() === h && dt.getUTCMinutes() === mi && dt.getUTCSeconds() === s;
+}
+
+/* The schema's rules, plus the two it cannot state: generated_at is a real
+   time, and the warning threshold comes after the good one. */
 export function validateManifest(manifest, schema = JSON.parse(readFileSync(join(KIT_DIR, "qe.dashboard.schema.json"), "utf8"))) {
   const errors = validate(schema, manifest);
-  const f = manifest && manifest.freshness;
-  if (!errors.length && f.warn_days < f.good_days) errors.push("/freshness: warn_days is less than good_days");
+  if (errors.length) return errors;
+  if (!isRealTime(manifest.generated_at)) errors.push(`/generated_at: ${manifest.generated_at} is not a real time`);
+  const f = manifest.freshness;
+  if (f.warn_days < f.good_days) errors.push("/freshness: warn_days is less than good_days");
   return errors;
 }
 
