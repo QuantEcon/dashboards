@@ -1,4 +1,4 @@
-/* QuantEcon dashboards kit — v1.0.0. Applies the reader's colour theme before
+/* QuantEcon dashboards kit — v1.1.0. Applies the reader's colour theme before
  * first paint. Load it in <head>, before the stylesheets, as a plain blocking
  * script (a file rather than an inline script, so the page's Content Security
  * Policy needs no hash for it):

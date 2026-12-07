@@ -53,7 +53,7 @@ The inline call above is for illustration: under `_headers.base` a page's script
 
 The kit is versioned on its own, by tags on this repository: `kit-v1.0.0`, `kit-v1.1.0` and so on. `QEKit.VERSION` and each file's header carry the same number.
 
-A dashboard vendors the kit into its build **at a pinned tag**, never loading it from the hub at runtime, so a hub deploy can never restyle a dashboard unannounced. The shared `assemble-dashboard` step in QuantEcon/actions does the vendoring once it exists (#4). Until then, a dashboard copies `kit/` from the tag.
+A dashboard vendors the kit into its build **at a pinned tag**, never loading it from the hub at runtime, so a hub deploy can never restyle a dashboard unannounced. The build step does the vendoring: `uses: QuantEcon/dashboards/assemble@kit-v1.1.0` copies the kit from that same tag, so the kit and the step that ships it always match. [`assemble/README.md`](../assemble/README.md) has the details. A dashboard that does not use the build step copies `kit/` from the tag.
 
 - **Patch:** a fix that changes no class, token or API.
 - **Minor:** something added.

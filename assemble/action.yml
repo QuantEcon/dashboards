@@ -1,0 +1,99 @@
+name: Assemble dashboard
+description: >-
+  Assembles a QuantEcon dashboard's deployable site into one directory: the site and its data,
+  the shared kit vendored from this same tag, the dashboard's validated qe.dashboard.json at the
+  site root, and a _headers file with the kit's security baseline. Its visibility output feeds
+  deploy-cloudflare.
+author: QuantEcon
+
+inputs:
+  site-dir:
+    description: >-
+      The directory holding the site's own files (HTML, CSS, scripts). Copied as it is into
+      out-dir. The job fails if it is missing or empty.
+    required: false
+    default: site
+  data-dir:
+    description: >-
+      The directory holding the dashboard's data, copied into out-dir under its own name (data
+      becomes out-dir/data). Empty to copy none. A directory that does not exist is skipped with a
+      warning.
+    required: false
+    default: data
+  manifest:
+    description: >-
+      The dashboard's qe.dashboard.json, as its collector writes it. It is validated against the
+      kit's manifest schema before anything is written, and copied to out-dir/qe.dashboard.json,
+      where the hub reads it. The job fails if it is missing or invalid.
+    required: false
+    default: data/qe.dashboard.json
+  out-dir:
+    description: >-
+      Where the assembled site is written. Deleted and rebuilt on every run, so it must not be
+      the workspace itself or overlap site-dir or data-dir.
+    required: false
+    default: dist
+  kit:
+    description: >-
+      true to copy the kit's kit.css, kit.js and theme-early.js into out-dir/kit/, at this
+      action's own version; false to leave the site to provide its own.
+    required: false
+    default: 'true'
+  headers:
+    description: >-
+      true to write out-dir/_headers from the kit's baseline (a Content Security Policy and two
+      hardening headers, plus a CORS rule on the manifest for a public dashboard); false to write
+      none. The job fails if the site has its own _headers and this is true.
+    required: false
+    default: 'true'
+  allow-inline-scripts:
+    description: >-
+      true adds 'unsafe-inline' to the policy's script-src, for a dashboard whose pages still
+      carry inline <script> blocks. Leave false once they are files.
+    required: false
+    default: 'false'
+  allow-inline-styles:
+    description: >-
+      true adds 'unsafe-inline' to the policy's style-src, for a dashboard whose markup carries
+      style="" attributes (meter widths, for example). Leave false once they are set from script.
+    required: false
+    default: 'false'
+  hub-origin:
+    description: >-
+      The origin allowed to read a public dashboard's manifest (CORS). The hub's, unless the hub
+      moves.
+    required: false
+    default: https://dashboards.quantecon.org
+
+outputs:
+  out-dir:
+    description: The assembled site's directory, for deploy-cloudflare's build-dir.
+    value: ${{ steps.assemble.outputs.out-dir }}
+  visibility:
+    description: >-
+      The manifest's visibility in deploy-cloudflare's terms: public stays public, team becomes
+      private. Pass it straight to deploy-cloudflare's visibility input.
+    value: ${{ steps.assemble.outputs.visibility }}
+  slug:
+    description: The dashboard's slug, from its manifest.
+    value: ${{ steps.assemble.outputs.slug }}
+  kit-version:
+    description: The version of the kit vendored into the site.
+    value: ${{ steps.assemble.outputs.kit-version }}
+
+runs:
+  using: composite
+  steps:
+    - id: assemble
+      shell: bash
+      env:
+        ASSEMBLE_SITE_DIR: ${{ inputs.site-dir }}
+        ASSEMBLE_DATA_DIR: ${{ inputs.data-dir }}
+        ASSEMBLE_MANIFEST: ${{ inputs.manifest }}
+        ASSEMBLE_OUT_DIR: ${{ inputs.out-dir }}
+        ASSEMBLE_KIT: ${{ inputs.kit }}
+        ASSEMBLE_HEADERS: ${{ inputs.headers }}
+        ASSEMBLE_ALLOW_INLINE_SCRIPTS: ${{ inputs.allow-inline-scripts }}
+        ASSEMBLE_ALLOW_INLINE_STYLES: ${{ inputs.allow-inline-styles }}
+        ASSEMBLE_HUB_ORIGIN: ${{ inputs.hub-origin }}
+      run: node "$GITHUB_ACTION_PATH/assemble.mjs"
