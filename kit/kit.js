@@ -1,4 +1,4 @@
-/* QuantEcon dashboards kit — v1.0.0. The behaviour every dashboard shares,
+/* QuantEcon dashboards kit — v1.1.0. The behaviour every dashboard shares,
  * exposed as the global `QEKit`:
  *
  *   QEKit.renderChrome(header, options)   family bar, masthead, tabs, theme switch
@@ -13,7 +13,7 @@
  */
 const QEKit = (() => {
   "use strict";
-  const VERSION = "1.0.0";
+  const VERSION = "1.1.0";
   const HUB = "https://dashboards.quantecon.org/";
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>

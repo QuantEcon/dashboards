@@ -84,11 +84,11 @@ Extract only what two members already do (the review's "rule of two"). Collector
      - the footer, tooltip, `esc` and date helpers.
    - `_headers.base` holds the baseline CSP: `default-src 'self'; connect-src 'self' https://dashboards.quantecon.org`. There are no third-party scripts or fonts, so `status-projects`' `architecture.html` drops its Google Fonts load.
 2. **The manifest schema**, `kit/qe.dashboard.schema.json`.
-3. **`assemble-dashboard`**, a new composite action in `QuantEcon/actions`. It is named verb-first, like `deploy-cloudflare` and `build-lectures`. It:
+3. **The build step, `assemble/`**, a composite action in this repository beside the kit, used as `uses: QuantEcon/dashboards/assemble@kit-vX.Y.Z`. It ships under the kit's own tag, so the kit it vendors always matches. (It was first planned as `assemble-dashboard` in `QuantEcon/actions`. The owner ruled on 2026-12-07 that it lives here.) It:
+   - validates `qe.dashboard.json` against the kit's schema before writing anything;
    - copies `site/` and `data/` into `dist/`;
-   - vendors the kit at `kit-ref`;
-   - validates `qe.dashboard.json`;
-   - writes `_headers` (the CSP baseline, plus CORS on the manifest for public dashboards);
+   - vendors the kit from its own checkout;
+   - writes the manifest at the site root, and `_headers` (the CSP baseline, plus CORS on the manifest for public dashboards);
    - outputs `visibility` mapped to `deploy-cloudflare`'s vocabulary (`team` becomes `private`), so a workflow passes the repository's own declaration straight through.
 
    Its README also writes down once the collect → commit → deploy seam: a `GITHUB_TOKEN` push triggers no workflow, so the collecting job deploys itself. Both dashboards carry hand-kept copies of that today.
@@ -160,13 +160,13 @@ The amendment gates the renames only. Nothing else waits on it. It is open as a 
 
 **Done when** `dashboards.quantecon.org` serves the directory over HTTPS, it lists every dashboard with team-only ones labelled, and the manual points at it.
 
-### Phase 3: kit v1, the manifest and `assemble-dashboard`
+### Phase 3: kit v1, the manifest and the build step
 
 - [x] 3.1 Agree the token set and the theme key `qe-dashboard-theme`. This is the last open item on `status-projects#29`. Proposed in kit v1 (`qe-dashboard-theme`, with each site's old key migrated once by `theme-early.js`); agreed when that pull request merged.
 - [x] 3.2 Extract the kit from `status-projects/site` into `kit/` (section *Shared building blocks*), add the manifest schema, and tag `kit-v1.0.0`. Switch the hub page to it. Done by the kit v1 pull request, which also adds `theme-early.js`, a demo page and `tests/test_kit.mjs`; the tag `kit-v1.0.0` follows its merge.
-- [ ] 3.3 PR `assemble-dashboard` to `QuantEcon/actions`, with tests, and release it.
+- [x] 3.3 The build step, `assemble/`, in this repository beside the kit (ruled 2026-12-07, rather than `QuantEcon/actions`), with tests and a workflow that runs the action itself. It ships in `kit-v1.1.0`.
 - [ ] 3.4 Adopt it in `status-translations`. Its collector writes `qe.dashboard.json` (7 / 14 days); the site uses the vendored kit and reads the old `st-theme` key once to migrate it; the workflows assemble with the action. The site stays on Pages until phase 5, which ignores `_headers`, and Pages already sends permissive CORS. The hub reads its freshness live.
-- [ ] 3.5 Adopt it in `status-projects` **after `#107`** (phase 4), so its deploy runs `assemble-dashboard` → `deploy-cloudflare`. Its collector writes the manifest (1 / 3 days) with `visibility: team`; it reads `sp-theme` once to migrate it; and `architecture.html` loses its Google Fonts load.
+- [ ] 3.5 Adopt it in `status-projects` **after `#107`** (phase 4), so its deploy runs the build step → `deploy-cloudflare`. Its collector writes the manifest (1 / 3 days) with `visibility: team`; it reads `sp-theme` once to migrate it; and `architecture.html` loses its Google Fonts load.
 
 **Done when** both dashboards load the kit at a pinned tag and write manifests, a theme choice carries between them through the family links, and `#29` closes.
 
@@ -197,7 +197,7 @@ This phase is inside `status-projects#23`, whose order is unchanged. It adds R9 
 ### Phase 5: translations onto its Worker, and the renames
 
 - [ ] 5.1 **owner:** Create the Worker `dashboard-translations` (public, no Access application), with a token scoped to it as the repository secrets in `status-translations`.
-- [ ] 5.2 Replace the Pages deploy in `publish.yml`, `collect.yml` and `textstrata.yml` with `assemble-dashboard` → `deploy-cloudflare` (`visibility: public`). Tag the last Pages commit. Update the hub entry, the registry's `translation` programme `status_page` and the eight project rows that link it, the README, and the manual.
+- [ ] 5.2 Replace the Pages deploy in `publish.yml`, `collect.yml` and `textstrata.yml` with the build step → `deploy-cloudflare` (`visibility: public`). Tag the last Pages commit. Update the hub entry, the registry's `translation` programme `status_page` and the eight project rows that link it, the README, and the manual.
 - [ ] 5.3 Optionally, for a deprecation window, keep Pages serving redirect stubs: `index.html`, `rollout.html`, `sync.html` and `projects.html`, each refreshing to the matching Worker page. GitHub Pages cannot redirect on its own, and the stubs stop working at the rename in 5.4.
 - [ ] 5.4 After the QEP-3 amendment (QuantEcon/qeps#59) merges, rename each repository, each proposed in its own repository's tracker as QEP-3 requires:
   - **`status-translations` → `dashboard-translations`.** Check its workflows, README and the hub entry.

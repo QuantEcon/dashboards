@@ -13,7 +13,8 @@ This repository holds no dashboard itself. Each dashboard is its own `dashboard-
 | `scripts/build.py` | Validates `dashboards.yml` and assembles `dist/` (the site, the kit, and a generated `family.json`). `--check` validates only. Needs `pyyaml` and `jsonschema` |
 | `site/` | The directory page: `index.html`, `hub.js` and `hub.css` |
 | `kit/` | The shared kit, v1: tokens, masthead and tabs, the family bar, theme switch, freshness badge and dateline, tiles, tables and notices, the manifest schema and the CSP baseline. Dashboards vendor it at a pinned tag. [`kit/README.md`](kit/README.md) explains how, and `kit/demo.html` shows every component |
-| `tests/test_kit.mjs` | The kit's tests, run with Node and no dependencies |
+| `assemble/` | The build step, `uses: QuantEcon/dashboards/assemble@kit-v1.1.0`. It assembles a dashboard's site with the kit vendored from the same tag, its validated manifest and the kit's `_headers`. [`assemble/README.md`](assemble/README.md) explains it |
+| `tests/` | `test_kit.mjs` and `test_assemble.mjs`, both run with Node and no dependencies, and the fixture dashboard the build step is tested on |
 | `docs/conventions.md` | The rules every dashboard follows: names, data, visibility and freshness |
 | `docs/reviews/` | The review the plan came from |
 | `.github/workflows/publish.yml` | Validates every pull request that touches the hub; deploys to GitHub Pages on a push to `main` |
@@ -30,6 +31,10 @@ python3 scripts/build.py
 
 ```bash
 node tests/test_kit.mjs
+```
+
+```bash
+node tests/test_assemble.mjs
 ```
 
 ```bash
