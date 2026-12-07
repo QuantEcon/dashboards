@@ -18,10 +18,17 @@ const QEKit = (() => {
   const THEME_KEY = "qe-dashboard-theme";
   const MODES = ["system", "light", "dark"];
   const modeLabel = { system: "◐ Auto", light: "☀ Light", dark: "☾ Dark" };
+  const modeName = { system: "automatic, following your system", light: "light", dark: "dark" };
+  /* The mode lives in memory and storage only remembers it, so the switch still
+     cycles through all three where localStorage throws (some private modes). */
+  let mode = null;
   function currentMode() {
-    let v = null;
-    try { v = localStorage.getItem(THEME_KEY); } catch (e) { /* private mode throws */ }
-    return MODES.includes(v) ? v : "system";
+    if (mode === null) {
+      let v = null;
+      try { v = localStorage.getItem(THEME_KEY); } catch (e) { /* private mode throws */ }
+      mode = MODES.includes(v) ? v : "system";
+    }
+    return mode;
   }
   function applyMode(mode) {
     const root = document.documentElement;
@@ -30,13 +37,20 @@ const QEKit = (() => {
   }
   function cycleMode() {
     const next = MODES[(MODES.indexOf(currentMode()) + 1) % MODES.length];
-    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+    mode = next;
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* best effort */ }
     applyMode(next);
     return next;
   }
+  /* The accessible name carries the current mode: a fixed aria-label would hide
+     it from screen readers, since it overrides the button's visible text. */
   function bindThemeToggle(btn) {
-    btn.textContent = modeLabel[currentMode()];
-    btn.addEventListener("click", () => { btn.textContent = modeLabel[cycleMode()]; });
+    const show = (m) => {
+      btn.textContent = modeLabel[m];
+      btn.setAttribute("aria-label", `Colour theme: ${modeName[m]}. Activate to change.`);
+    };
+    show(currentMode());
+    btn.addEventListener("click", () => show(cycleMode()));
   }
 
   /* ---- freshness ----

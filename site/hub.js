@@ -6,6 +6,15 @@
   const { esc, freshness, bindThemeToggle } = QEKit;
   bindThemeToggle(document.getElementById("theme-toggle"));
 
+  /* Taken before any card is rendered, so a card's id can never be mistaken
+     for one of the page's own containers. build.py also rejects such slugs. */
+  const el = {
+    family: document.getElementById("family"),
+    adjacent: document.getElementById("adjacent"),
+    adjacentSection: document.getElementById("adjacent-section"),
+    footer: document.getElementById("footer"),
+  };
+
   const TEAM_NOTE = "Team only: opening it asks for a GitHub sign-in, and only members of the " +
     "QuantEcon <code>dashboards</code> team are let in.";
 
@@ -44,19 +53,21 @@
   function render(doc) {
     const family = doc.dashboards.filter((d) => d.family).sort(order);
     const adjacent = doc.dashboards.filter((d) => !d.family).sort(order);
-    document.getElementById("family").innerHTML = family.map(card).join("");
+    el.family.innerHTML = family.map(card).join("");
     if (adjacent.length) {
-      document.getElementById("adjacent").innerHTML = adjacent.map(card).join("");
-      document.getElementById("adjacent-section").hidden = false;
+      el.adjacent.innerHTML = adjacent.map(card).join("");
+      el.adjacentSection.hidden = false;
     }
     const when = (doc.generated_at || "").slice(0, 10);
     if (when) {
-      document.getElementById("footer").insertAdjacentHTML("afterbegin", `Directory built ${esc(when)} · `);
+      el.footer.insertAdjacentHTML("afterbegin", `Directory built ${esc(when)} · `);
     }
     loadFreshness();
     /* The cards are rendered after load, so an anchor in the address
        (dashboards.quantecon.org/#projects) is honoured once they exist. */
-    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    let id = "";
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* a malformed fragment is ignored, not a load failure */ }
+    const target = id && document.querySelector(`.card[id="${CSS.escape(id)}"]`);
     if (target) { target.classList.add("is-target"); target.scrollIntoView(); }
   }
 
@@ -64,7 +75,7 @@
     .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then(render)
     .catch((err) => {
-      document.getElementById("family").innerHTML =
+      el.family.innerHTML =
         `<div class="error-card"><b>Could not load the directory</b> (${esc(err.message)}).</div>`;
     });
 })();

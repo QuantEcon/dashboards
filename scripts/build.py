@@ -15,9 +15,11 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import jsonschema
 import yaml
@@ -34,14 +36,28 @@ DIST = ROOT / "dist"
 FAMILY_PREFIXES = ("dashboard-", "status-")
 
 
+def page_ids() -> set[str]:
+    """The element ids the hub page already uses. A slug becomes a card's id
+    (dashboards.quantecon.org/#<slug>), so it must not take one of these."""
+    return set(re.findall(r'\bid="([^"]+)"', (SITE / "index.html").read_text(encoding="utf-8")))
+
+
+def is_github_pages(url: str) -> bool:
+    host = (urlsplit(url).hostname or "").lower()
+    return host == "github.io" or host.endswith(".github.io")
+
+
 def cross_field_errors(doc: dict) -> list[str]:
     errors: list[str] = []
     seen: set[str] = set()
+    reserved = page_ids()
     for i, d in enumerate(doc["dashboards"]):
         where = f"dashboards[{i}] ({d['slug']})"
         if d["slug"] in seen:
             errors.append(f"{where}: duplicate slug")
         seen.add(d["slug"])
+        if d["slug"] in reserved:
+            errors.append(f"{where}: the slug is an element id the hub page already uses (site/index.html)")
         name = d["repo"].split("/", 1)[1]
         if d["family"] and not name.startswith(FAMILY_PREFIXES):
             errors.append(f"{where}: family: true, but {d['repo']} has no family prefix {FAMILY_PREFIXES}")
@@ -51,7 +67,7 @@ def cross_field_errors(doc: dict) -> list[str]:
             errors.append(f"{where}: a team dashboard has no manifest here, because the hub never fetches from one")
         if d["url"] is None and d["manifest"] is not None:
             errors.append(f"{where}: a dashboard that is not live (url: null) cannot have a manifest")
-        if d["visibility"] == "team" and d["url"] and ".github.io/" in d["url"]:
+        if d["visibility"] == "team" and d["url"] and is_github_pages(d["url"]):
             errors.append(f"{where}: a team dashboard cannot be served from GitHub Pages, which is public on the organisation's plan")
     return errors
 
