@@ -187,7 +187,7 @@ This phase is inside `status-projects#23`, whose order is unchanged. It adds R9 
   1. Tag `public-site-final`.
   2. Remove the Pages steps and disable Pages.
   3. Re-point the old URL's 77 references to `https://dashboards.quantecon.org/#projects`, not the manual page, since the hub entry is name-independent.
-  4. Update the hub's `projects` entry (Worker URL, `visibility: team`).
+  4. Update the hub's `projects` entry (Worker URL, `visibility: team`, `manifest: null`) at the same time as step 2. Once Pages is off the old manifest is gone, and the hub reads no manifest from a team dashboard.
   5. Update the registry's `status_page` links for the projects rows.
 - [ ] 4.6 **owner:** Delete the `status-projects-members` Worker and its Access application, and revoke its token.
 - [ ] 4.7 `#105`, `#106` and `#108` continue as `#23` plans them.
