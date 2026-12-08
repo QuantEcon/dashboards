@@ -182,7 +182,7 @@ This phase is inside `status-projects#23`, whose order is unchanged. It adds R9 
   5. Check that a logged-out request answers `302` to `quantecon.cloudflareaccess.com`.
 - [ ] 4.2 `infrastructure#18`, the refusal message, is unchanged and still gates `#107`. Its text should name the requirement (the `dashboards` team) and a contact, to match the hub's R8 line.
 - [ ] 4.3 `#107` deploys with `worker-name: dashboard-projects`, `visibility: private` and `team-domain: quantecon.cloudflareaccess.com`. It runs from `collect.yml` after the data commit, and from `publish.yml` on a site change.
-- [ ] 4.4 **Before `#209`:** `status-translations/site/projects.html` stops fetching `quantecon.github.io/status-projects/data/latest.json` and shows a card linking to `https://dashboards.quantecon.org/#projects` instead.
+- [x] 4.4 **Before `#209`:** `status-translations/site/projects.html` stops fetching `quantecon.github.io/status-projects/data/latest.json` and shows a card linking to `https://dashboards.quantecon.org/#projects` instead. (Done 2026-12-08 in QuantEcon/status-translations#24, deployed and live.)
 - [ ] 4.5 `#209`:
   1. Tag `public-site-final`.
   2. Remove the Pages steps and disable Pages.
