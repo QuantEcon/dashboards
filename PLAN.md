@@ -156,7 +156,7 @@ The amendment gates the renames only. Nothing else waits on it. It is open as a 
   3. In Route53, add the CNAME `dashboards.quantecon.org` → `quantecon.github.io`.
   4. In Settings → Pages, set the custom domain (an Actions deploy ignores a `CNAME` file) and enforce HTTPS.
 - [x] 2.6 Rename the repository to `QuantEcon/dashboards` once the QEP-3 amendment (QuantEcon/qeps#59) merges. GitHub redirects the old name, and the custom domain means the site's URL does not change. (Done 2026-12-07.)
-- [ ] 2.7 Turn the manual's [Dashboards page](https://manual.quantecon.org/stats/dashboards.html) into a pointer to `dashboards.quantecon.org`, and move its Conventions section to `docs/conventions.md` here. (The conventions are moved; the manual's pointer is still to do, in QuantEcon.manual. A patch for it is prepared in #12.)
+- [x] 2.7 Turn the manual's [Dashboards page](https://manual.quantecon.org/stats/dashboards.html) into a pointer to `dashboards.quantecon.org`, and move its Conventions section to `docs/conventions.md` here. (The conventions moved in #8. The manual's pointer merged as QuantEcon/QuantEcon.manual#157 on 2026-12-08, from the patches in #12, with the repository-naming page following QEP-3 v4 in the same pull request.)
 
 **Done when** `dashboards.quantecon.org` serves the directory over HTTPS, it lists every dashboard with team-only ones labelled, and the manual points at it.
 
