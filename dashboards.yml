@@ -45,7 +45,7 @@ dashboards:
     owner: mmcky
     programme: translation
     cadence: Nightly
-    manifest: null
+    manifest: https://quantecon.github.io/status-translations/qe.dashboard.json
 
   - slug: lectures
     title: Lecture build environments
