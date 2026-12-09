@@ -35,7 +35,7 @@ The hub at `dashboards.quantecon.org` uses the kit itself.
       slug: "translations",                         // its slug in the hub's dashboards.yml
       eyebrow: "QuantEcon · translation progress",
       title: "Translations",
-      dateline: QEKit.dateline({ generatedAt: DATA.generated_at, thresholds: { good_days: 7, warn_days: 14 } }),
+      dateline: QEKit.dateline({ generatedAt: DATA.generated_at, thresholds: { good_days: 2, warn_days: 7 } }),
       tabs: [{ id: "overview", href: "index.html", label: "Overview" }, { id: "sync", href: "sync.html", label: "Sync detail" }],
       current: "overview",
     });

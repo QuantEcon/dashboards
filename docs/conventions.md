@@ -25,7 +25,7 @@ The rules every dashboard in the family follows. They were moved here from the o
 ## Freshness
 
 - **Every page states when its data was collected,** so a stale dashboard announces itself instead of quietly misleading.
-- **Thresholds follow the collection cadence,** not one rule for everyone. A nightly collector turns orange after 7 days and red after 14. One that collects twice a day turns orange after 1 day and red after 3, because at 7 and 14 its badge would stay green through several failed runs.
+- **Thresholds follow the collection cadence,** not one rule for everyone, so a badge turns orange after about two missed runs. A nightly collector turns orange after 2 days and red after 7. One that collects twice a day turns orange after 1 day and red after 3. At 7 and 14 days, a nightly badge stayed green through six failed runs (QuantEcon/status-translations#5).
 - **Each dashboard publishes its thresholds** in a `qe.dashboard.json` manifest at its site root, beside `generated_at`. The hub reads the manifest of each public dashboard to show its freshness without copying any of its numbers.
 
 ## Adding a dashboard
