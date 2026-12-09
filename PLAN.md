@@ -64,7 +64,7 @@ dashboards.quantecon.org             QuantEcon/dashboards · GitHub Pages · pub
   "repo": "QuantEcon/dashboard-translations",
   "visibility": "public",                     // public | team — the repository's declaration (R5)
   "generated_at": "2026-11-30T03:17:00Z",
-  "freshness": { "good_days": 7, "warn_days": 14 }   // set by cadence; projects uses 1 / 3
+  "freshness": { "good_days": 2, "warn_days": 7 }    // set by cadence: nightly 2 / 7, twice daily 1 / 3
 }
 ```
 
