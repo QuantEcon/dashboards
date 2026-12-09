@@ -33,7 +33,7 @@ dashboards:
     owner: mmcky
     programme: reporting
     cadence: Twice daily, and on every registry change
-    manifest: null
+    manifest: https://quantecon.github.io/status-projects/data/qe.dashboard.json   # null again at the cut-over: the hub never reads a team dashboard
 
   - slug: translations
     title: Translation progress
@@ -45,7 +45,7 @@ dashboards:
     owner: mmcky
     programme: translation
     cadence: Nightly
-    manifest: null
+    manifest: https://quantecon.github.io/status-translations/qe.dashboard.json
 
   - slug: lectures
     title: Lecture build environments

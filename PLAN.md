@@ -156,7 +156,7 @@ The amendment gates the renames only. Nothing else waits on it. It is open as a 
   3. In Route53, add the CNAME `dashboards.quantecon.org` → `quantecon.github.io`.
   4. In Settings → Pages, set the custom domain (an Actions deploy ignores a `CNAME` file) and enforce HTTPS.
 - [x] 2.6 Rename the repository to `QuantEcon/dashboards` once the QEP-3 amendment (QuantEcon/qeps#59) merges. GitHub redirects the old name, and the custom domain means the site's URL does not change. (Done 2026-12-07.)
-- [ ] 2.7 Turn the manual's [Dashboards page](https://manual.quantecon.org/stats/dashboards.html) into a pointer to `dashboards.quantecon.org`, and move its Conventions section to `docs/conventions.md` here. (The conventions are moved; the manual's pointer is still to do, in QuantEcon.manual. A patch for it is prepared in #12.)
+- [x] 2.7 Turn the manual's [Dashboards page](https://manual.quantecon.org/stats/dashboards.html) into a pointer to `dashboards.quantecon.org`, and move its Conventions section to `docs/conventions.md` here. (The conventions moved in #8. The manual's pointer merged as QuantEcon/QuantEcon.manual#157 on 2026-12-08, from the patches in #12, with the repository-naming page following QEP-3 v4 in the same pull request.)
 
 **Done when** `dashboards.quantecon.org` serves the directory over HTTPS, it lists every dashboard with team-only ones labelled, and the manual points at it.
 
@@ -165,7 +165,7 @@ The amendment gates the renames only. Nothing else waits on it. It is open as a 
 - [x] 3.1 Agree the token set and the theme key `qe-dashboard-theme`. This is the last open item on `status-projects#29`. Proposed in kit v1 (`qe-dashboard-theme`, with each site's old key migrated once by `theme-early.js`); agreed when that pull request merged.
 - [x] 3.2 Extract the kit from `status-projects/site` into `kit/` (section *Shared building blocks*), add the manifest schema, and tag `kit-v1.0.0`. Switch the hub page to it. Done by the kit v1 pull request, which also adds `theme-early.js`, a demo page and `tests/test_kit.mjs`. Tagged `kit-v1.0.0` on e48e331 (2026-12-07).
 - [x] 3.3 The build step, `assemble/`, in this repository beside the kit (ruled 2026-12-07, rather than `QuantEcon/actions`), with tests and a workflow that runs the action itself. Merged as #11 and tagged `kit-v1.1.0` on 9d42726 (2026-12-07).
-- [ ] 3.4 Adopt it in `status-translations`. Its collector writes `qe.dashboard.json` (7 / 14 days); the site uses the vendored kit and reads the old `st-theme` key once to migrate it; the workflows assemble with the action. The site stays on Pages until phase 5, which ignores `_headers`, and Pages already sends permissive CORS. The hub reads its freshness live.
+- [x] 3.4 Adopt it in `status-translations`. Its collector writes `qe.dashboard.json` (7 / 14 days); the site uses the vendored kit and reads the old `st-theme` key once to migrate it; the workflows assemble with the action. The site stays on Pages until phase 5, which ignores `_headers`, and Pages already sends permissive CORS. The hub reads its freshness live. (Done 2026-12-08: the manifest in QuantEcon/status-translations#22, the kit in QuantEcon/status-translations#23, deployed with `kit-v1.1.0`, and the hub reads the manifest at the site root from #14.)
 - [ ] 3.5 Adopt it in `status-projects` **after `#107`** (phase 4), so its deploy runs the build step → `deploy-cloudflare`. Its collector writes the manifest (1 / 3 days) with `visibility: team`; it reads `sp-theme` once to migrate it; and `architecture.html` loses its Google Fonts load.
 
 **Done when** both dashboards load the kit at a pinned tag and write manifests, a theme choice carries between them through the family links, and `#29` closes.
@@ -182,12 +182,12 @@ This phase is inside `status-projects#23`, whose order is unchanged. It adds R9 
   5. Check that a logged-out request answers `302` to `quantecon.cloudflareaccess.com`.
 - [ ] 4.2 `infrastructure#18`, the refusal message, is unchanged and still gates `#107`. Its text should name the requirement (the `dashboards` team) and a contact, to match the hub's R8 line.
 - [ ] 4.3 `#107` deploys with `worker-name: dashboard-projects`, `visibility: private` and `team-domain: quantecon.cloudflareaccess.com`. It runs from `collect.yml` after the data commit, and from `publish.yml` on a site change.
-- [ ] 4.4 **Before `#209`:** `status-translations/site/projects.html` stops fetching `quantecon.github.io/status-projects/data/latest.json` and shows a card linking to `https://dashboards.quantecon.org/#projects` instead.
+- [x] 4.4 **Before `#209`:** `status-translations/site/projects.html` stops fetching `quantecon.github.io/status-projects/data/latest.json` and shows a card linking to `https://dashboards.quantecon.org/#projects` instead. (Done 2026-12-08 in QuantEcon/status-translations#24, deployed and live.)
 - [ ] 4.5 `#209`:
   1. Tag `public-site-final`.
   2. Remove the Pages steps and disable Pages.
   3. Re-point the old URL's 77 references to `https://dashboards.quantecon.org/#projects`, not the manual page, since the hub entry is name-independent.
-  4. Update the hub's `projects` entry (Worker URL, `visibility: team`).
+  4. Update the hub's `projects` entry (Worker URL, `visibility: team`, `manifest: null`) at the same time as step 2. Once Pages is off the old manifest is gone, and the hub reads no manifest from a team dashboard.
   5. Update the registry's `status_page` links for the projects rows.
 - [ ] 4.6 **owner:** Delete the `status-projects-members` Worker and its Access application, and revoke its token.
 - [ ] 4.7 `#105`, `#106` and `#108` continue as `#23` plans them.
