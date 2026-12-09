@@ -109,7 +109,7 @@ Phases 1, 2 and 4 can run at the same time. Phase 3 needs the hub (phase 2), and
   - a `## Where we stand (verified 2026-MM-DD)` stamp;
   - the `Project` issue type;
   - phases 1 to 5 as native sub-issues in order, with blocked-by edges matching the dependencies above.
-- [ ] 0.3 A `status-projects` PR for the `dashboards-home` row (opened 2026-11-30 as QuantEcon/status-projects#261; `validate` green):
+- [x] 0.3 A `status-projects` PR for the `dashboards-home` row (opened 2026-11-30 as QuantEcon/status-projects#261 and merged 2026-12-07; the row moved on to `active` the same day in QuantEcon/status-projects#267):
   - `idea` → `proposed`, `priority: next`, `stage_since: 2026-11-30`;
   - `tracker: QuantEcon/dashboard#1`;
   - summary and deliverables rewritten to match R3 and R6, dropping "visibility by visitor";
