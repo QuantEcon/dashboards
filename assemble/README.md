@@ -3,7 +3,7 @@
 `assemble` turns a dashboard's repository into one directory, ready to deploy. It is a composite GitHub Action that lives beside the kit, so the kit it vendors is always the one from the same tag:
 
 ```yaml
-- uses: QuantEcon/dashboards/assemble@kit-v1.1.0
+- uses: QuantEcon/dashboards/assemble@kit-v1.1.1
 ```
 
 It runs Node's standard library only, with nothing to install.
@@ -26,7 +26,7 @@ A dashboard's collect job, after it commits its data:
         with:
           ref: main
       - id: assemble
-        uses: QuantEcon/dashboards/assemble@kit-v1.1.0
+        uses: QuantEcon/dashboards/assemble@kit-v1.1.1
         with:
           allow-inline-scripts: 'true'   # until the pages' inline scripts move to files
       - uses: quantecon/actions/deploy-cloudflare@v0
