@@ -122,7 +122,9 @@ test("kit: freshness classes follow the dashboard's own thresholds", () => {
   const cls = (d, t) => b.run(`QEKit.freshnessClass(${d}, ${JSON.stringify(t)})`);
   const twiceDaily = { good_days: 1, warn_days: 3 };
   assert.deepEqual([0, 1, 2, 3, 4].map((d) => cls(d, twiceDaily)), ["good", "good", "warn", "warn", "crit"]);
-  assert.deepEqual([7, 8, 14, 15].map((d) => cls(d, undefined)), ["good", "warn", "warn", "crit"]);
+  // No thresholds: the nightly rule from docs/conventions.md.
+  assert.deepEqual([2, 3, 7, 8].map((d) => cls(d, undefined)), ["good", "warn", "warn", "crit"]);
+  assert.deepEqual([2, 3, 7, 8].map((d) => cls(d, {})), ["good", "warn", "warn", "crit"]);
 });
 test("kit: the freshness badge and dateline", () => {
   const b = browser();
@@ -134,6 +136,9 @@ test("kit: the freshness badge and dateline", () => {
   assert.match(b.run(`QEKit.freshness("garbage")`), /collection time unreadable/);
   const line = b.run(`QEKit.dateline({ generatedAt: "2026-12-07T03:17:00Z" })`);
   assert.match(line, /Data as of <b>2026-12-07<\/b>/);
+  const fallback = b.run(`QEKit.freshness("2026-12-04T03:00:00Z", undefined, ${now})`);
+  assert.match(fallback, /class="freshness warn"/);
+  assert.match(fallback, /green up to 2, orange up to 7, red beyond/);
   assert.equal(b.run("QEKit.dateline()"), "Loading…");
 });
 test("kit: esc escapes markup and quotes", () => {

@@ -48,14 +48,14 @@ The inline call above is for illustration: under `_headers.base` a page's script
 - **`data-legacy`** names the site's own older theme key (`sp-theme`, `st-theme`). On the first visit after adoption the reader's earlier choice is copied into the family's key, `qe-dashboard-theme`.
 - **The family bar** is fetched from the hub's `family.json`, so a dashboard appears in every other dashboard's bar as soon as it is listed in `dashboards.yml`. If the fetch fails, the bar shows only its link home.
 - **Theme across dashboards.** Each dashboard is its own origin, so storage cannot carry a theme between them. Links in the family bar carry it as `?theme=`, which `theme-early.js` applies and `kit.js` removes from the address. For other links to a dashboard, use `QEKit.themed(href)`.
-- **Freshness** uses the dashboard's own thresholds, the same ones its manifest publishes. Ages count whole UTC calendar days, so a badge agrees with the date printed beside it.
+- **Freshness** uses the dashboard's own thresholds, the same ones its manifest publishes. Ages count whole UTC calendar days, so a badge agrees with the date printed beside it. A page that passes no thresholds gets the nightly rule, 2 / 7 (7 / 14 before `kit-v1.1.1`); pass them anyway, so the badge and the manifest cannot disagree.
 - `renderChrome`'s `lede` and `dateline` are HTML, written by the dashboard itself; everything else is escaped.
 
 ## Versions
 
-The kit is versioned on its own, by tags on this repository: `kit-v1.0.0`, `kit-v1.1.0` and so on. `QEKit.VERSION` and each file's header carry the same number.
+The kit is versioned on its own, by tags on this repository: `kit-v1.0.0`, `kit-v1.1.0`, `kit-v1.1.1` and so on. `QEKit.VERSION` and each file's header carry the same number.
 
-A dashboard vendors the kit into its build **at a pinned tag**, never loading it from the hub at runtime, so a hub deploy can never restyle a dashboard unannounced. The build step does the vendoring: `uses: QuantEcon/dashboards/assemble@kit-v1.1.0` copies the kit from that same tag, so the kit and the step that ships it always match. [`assemble/README.md`](../assemble/README.md) has the details. A dashboard that does not use the build step copies `kit/` from the tag.
+A dashboard vendors the kit into its build **at a pinned tag**, never loading it from the hub at runtime, so a hub deploy can never restyle a dashboard unannounced. The build step does the vendoring: `uses: QuantEcon/dashboards/assemble@kit-v1.1.1` copies the kit from that same tag, so the kit and the step that ships it always match. [`assemble/README.md`](../assemble/README.md) has the details. A dashboard that does not use the build step copies `kit/` from the tag.
 
 - **Patch:** a fix that changes no class, token or API.
 - **Minor:** something added.

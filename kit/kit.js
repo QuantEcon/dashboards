@@ -1,4 +1,4 @@
-/* QuantEcon dashboards kit — v1.1.0. The behaviour every dashboard shares,
+/* QuantEcon dashboards kit — v1.1.1. The behaviour every dashboard shares,
  * exposed as the global `QEKit`:
  *
  *   QEKit.renderChrome(header, options)   family bar, masthead, tabs, theme switch
@@ -13,7 +13,7 @@
  */
 const QEKit = (() => {
   "use strict";
-  const VERSION = "1.1.0";
+  const VERSION = "1.1.1";
   const HUB = "https://dashboards.quantecon.org/";
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
@@ -34,9 +34,11 @@ const QEKit = (() => {
   /* ---- freshness ----
      Thresholds are the dashboard's own (its qe.dashboard.json), because they
      follow its collection cadence: green up to good_days, orange up to
-     warn_days, red beyond. */
+     warn_days, red beyond. A page that passes none gets the nightly rule from
+     docs/conventions.md, 2 / 7. */
+  const NIGHTLY = { good_days: 2, warn_days: 7 };
   function freshnessClass(days, thresholds) {
-    const { good_days: good = 7, warn_days: warn = 14 } = thresholds || {};
+    const { good_days: good = NIGHTLY.good_days, warn_days: warn = NIGHTLY.warn_days } = thresholds || {};
     return days > warn ? "crit" : days > good ? "warn" : "good";
   }
   function freshness(generatedAt, thresholds, now = Date.now()) {
@@ -44,7 +46,7 @@ const QEKit = (() => {
     if (days === null) {
       return '<span class="freshness crit" title="The collection time could not be read">collection time unreadable</span>';
     }
-    const { good_days: good = 7, warn_days: warn = 14 } = thresholds || {};
+    const { good_days: good = NIGHTLY.good_days, warn_days: warn = NIGHTLY.warn_days } = thresholds || {};
     const label = days === 0 ? "collected today" : days === 1 ? "collected 1 day ago" : `collected ${days} days ago`;
     const tip = `Age of the latest collection in whole UTC days: green up to ${good}, orange up to ${warn}, red beyond.`;
     return `<span class="freshness ${freshnessClass(days, thresholds)}" title="${esc(tip)}">${label}</span>`;
